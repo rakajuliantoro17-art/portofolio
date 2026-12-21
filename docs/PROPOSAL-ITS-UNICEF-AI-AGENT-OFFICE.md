@@ -122,4 +122,4 @@ Baseline dikumpulkan pada tahap discovery. Target angka final ditetapkan bersama
 5. Tutup dengan pembelajaran peserta, metrik pilot, dan permintaan dukungan.
 
 ## Pernyataan status
-Prototipe dashboard dan worker telah dibangun dan deployment Cloudflare berhasil. Keberhasilan build/deploy tidak membuktikan bahwa audit pertama telah berjalan; siklus audit, hasil D1, dan cron perlu diverifikasi langsung sebelum demo resmi. Tidak ada klaim bahwa AI generatif telah diintegrasikan.
+Prototipe dashboard dan worker telah dibangun dan deployment Cloudflare berhasil. Database D1 membuktikan beberapa siklus cron telah selesai: salah satu siklus memeriksa portal dengan HTTP 200 dan menjalankan 12 agen, tetapi terdapat juga siklus gagal. Sampel audit sebelumnya mencatat empat temuan, termasuk satu indikator kredensial yang ternyata dipicu penyebutan marker private-key di komentar dokumentasi; pemindai sedang dikalibrasi agar komentar dan contoh tidak dianggap sebagai kredensial. Setelah patch engine dideploy, audit ulang wajib dilakukan sebelum angka temuan atau skor dipakai sebagai bahan presentasi. Tidak ada klaim bahwa AI generatif telah diintegrasikan.
