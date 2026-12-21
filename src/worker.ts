@@ -98,7 +98,7 @@ async function runAudit(env:Env,source:"cron"|"manual"){
  }catch(e){await env.DB.prepare("UPDATE audit_runs SET finished_at=?,status='failed',summary_json=? WHERE id=?").bind(now(),JSON.stringify({error:"Audit runner gagal. Periksa ketersediaan GitHub/portal dan ulangi."}),runId).run();throw e;}
 }
 
-const KPI_PUBLIC_URL=TARGET+"/api/dashboard?periode=tahun";
+const KPI_PUBLIC_URL=TARGET+"/api/kesiswaan?op=dashboard&periode=tahun";
 const OFFICE_SCHEDULE=[
  {hour:7,time:"07:00",label:"Morning KPI Pulse",agents:["frontend","routes","identity"]},
  {hour:10,time:"10:00",label:"Privacy & Risk Review",agents:["privacy","security","accessibility"]},
@@ -132,6 +132,7 @@ async function ensureOfficeSchema(env:Env){
  ]);
 }
 function safeNumber(value){
+ if(value===null||value===undefined||String(value).trim()==="")return null;
  const n=Number(value);
  return Number.isFinite(n)?n:null;
 }
