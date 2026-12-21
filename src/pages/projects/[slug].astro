@@ -3,7 +3,8 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import { projects } from "../../data/projects";
 const slugify = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
 export function getStaticPaths() {
-  return projects.map(project => ({ params: { slug: slugify(project.title) }, props: { project } }));
+  const makeSlug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+  return projects.map(project => ({ params: { slug: makeSlug(project.title) }, props: { project } }));
 }
 const { project } = Astro.props;
 const details = {
