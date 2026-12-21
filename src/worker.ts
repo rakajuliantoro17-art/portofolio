@@ -270,7 +270,7 @@ async function operationsResponse(env:Env){
  const completedKeys=new Set([...stateByAgent.entries()].filter((x:any)=>x[1]==="completed").map((x:any)=>x[0]));
  const warningAgents=[...stateByAgent.entries()].filter((x:any)=>x[1]==="warning").map((x:any)=>x[0]);
  const schedule=OFFICE_SCHEDULE.map(x=>{const states=x.agents.map(k=>stateByAgent.get(k));const status=states.every(v=>v==="completed")?"completed":states.some(v=>v==="warning")?"warning":"scheduled";return{time:x.time,label:x.label,agents:x.agents,status,completed:status==="completed"};});
- const next=OFFICE_SCHEDULE.find(x=>x.hour>local.hour||(x.hour===local.hour&&local.minute<5))||OFFICE_SCHEDULE[0];
+ const next=OFFICE_SCHEDULE.find(x=>x.hour>local.hour||(x.hour===local.hour&&local.minute<5&&schedule.find(s=>s.time===x.time)?.status==="scheduled"))||OFFICE_SCHEDULE[0];
  const snapshot=latest?{id:latest.id,capturedAt:latest.captured_at,sourceDate:latest.source_date,sourceMode:latest.source_mode,sourceUrl:latest.source_url,payload:(()=>{try{return JSON.parse(latest.payload_json)}catch{return null}})()}:null;
  return Response.json({ok:true,timezone:"Asia/Jakarta",today:local.date,nextShift:next.time+" WIB · "+next.label,schedule,snapshot,insights:(insights.results||[]).map((x:any)=>({...x,evidence:x.evidence_json?JSON.parse(x.evidence_json):null})),activities:activities.results||[],completedAgents:completedKeys.size,warningAgents:warningAgents.length,totalAgents:12},{headers:{"Cache-Control":"no-store, max-age=0"}});
 }
