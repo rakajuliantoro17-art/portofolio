@@ -265,12 +265,14 @@ async function operationsResponse(env:Env){
   env.DB.prepare("SELECT i.insight_key,i.severity,i.title,i.summary,i.evidence_json,i.recommendation,i.created_at FROM office_insights i JOIN public_kpi_snapshots s ON s.id=i.snapshot_id WHERE s.id=(SELECT id FROM public_kpi_snapshots ORDER BY captured_at DESC LIMIT 1) ORDER BY i.created_at DESC").all(),
   env.DB.prepare("SELECT agent_key,agent_name,scheduled_for,started_at,finished_at,state,task_title,summary FROM office_activity ORDER BY scheduled_for DESC,finished_at DESC LIMIT 24").all()
  ]);
- const completed=await env.DB.prepare("SELECT agent_key,COUNT(*) AS total FROM office_activity WHERE substr(scheduled_for,1,10)=? AND state='completed' GROUP BY agent_key").bind(local.date).all();
- const completedKeys=new Set((completed.results||[]).map((x:any)=>x.agent_key));
- const schedule=OFFICE_SCHEDULE.map(x=>({time:x.time,label:x.label,agents:x.agents,completed:x.agents.every(k=>completedKeys.has(k))}));
+ const todayRows=await env.DB.prepare("SELECT agent_key,state FROM office_activity WHERE substr(scheduled_for,1,10)=?").bind(local.date).all();
+ const stateByAgent=new Map((todayRows.results||[]).map((x:any)=>[x.agent_key,x.state]));
+ const completedKeys=new Set([...stateByAgent.entries()].filter((x:any)=>x[1]==="completed").map((x:any)=>x[0]));
+ const warningAgents=[...stateByAgent.entries()].filter((x:any)=>x[1]==="warning").map((x:any)=>x[0]);
+ const schedule=OFFICE_SCHEDULE.map(x=>{const states=x.agents.map(k=>stateByAgent.get(k));const status=states.every(v=>v==="completed")?"completed":states.some(v=>v==="warning")?"warning":"scheduled";return{time:x.time,label:x.label,agents:x.agents,status,completed:status==="completed"};});
  const next=OFFICE_SCHEDULE.find(x=>x.hour>local.hour||(x.hour===local.hour&&local.minute<5))||OFFICE_SCHEDULE[0];
  const snapshot=latest?{id:latest.id,capturedAt:latest.captured_at,sourceDate:latest.source_date,sourceMode:latest.source_mode,sourceUrl:latest.source_url,payload:(()=>{try{return JSON.parse(latest.payload_json)}catch{return null}})()}:null;
- return Response.json({ok:true,timezone:"Asia/Jakarta",today:local.date,nextShift:next.time+" WIB · "+next.label,schedule,snapshot,insights:(insights.results||[]).map((x:any)=>({...x,evidence:x.evidence_json?JSON.parse(x.evidence_json):null})),activities:activities.results||[],completedAgents:completedKeys.size,totalAgents:12},{headers:{"Cache-Control":"no-store, max-age=0"}});
+ return Response.json({ok:true,timezone:"Asia/Jakarta",today:local.date,nextShift:next.time+" WIB · "+next.label,schedule,snapshot,insights:(insights.results||[]).map((x:any)=>({...x,evidence:x.evidence_json?JSON.parse(x.evidence_json):null})),activities:activities.results||[],completedAgents:completedKeys.size,warningAgents:warningAgents.length,totalAgents:12},{headers:{"Cache-Control":"no-store, max-age=0"}});
 }
 
 async function statusResponse(env:Env){
