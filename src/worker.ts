@@ -25,6 +25,36 @@ async function requestText(url:string,headers:Record<string,string>={},timeout=9
  }
  throw lastError instanceof Error?lastError:new Error("External source request failed");
 }
+
+const KPI_SOURCES=[
+{key:"academic_visits",label:"Akademik · statistik kunjungan",url:TARGET+"/api/akademik?op=stats",kind:"visits"},
+{key:"kesiswaan_visits",label:"Kesiswaan · statistik kunjungan",url:TARGET+"/api/kesiswaan?op=stats",kind:"visits"},
+{key:"kesiswaan_public",label:"Kesiswaan · KPI agregat publik",url:TARGET+"/api/kesiswaan?op=dashboard&periode=tahun",kind:"kesiswaan"},
+{key:"sarpras_public",label:"Sarpras · ringkasan publik terverifikasi",url:TARGET+"/api/sarpras-data?op=public-summary",kind:"sarpras"}
+];
+function numeric(value){const n=Number(value);return Number.isFinite(n)?n:0;}
+function normalizeKpi(source,payload){
+if(!payload||payload.success!==true)return{status:"unavailable",metrics:null,note:"Endpoint belum menyediakan agregat publik."};
+if(source.kind==="visits"){if(payload.configured===false||!payload.data)return{status:"unavailable",metrics:null,note:"Penghitung statistik belum dikonfigurasi atau belum menerbitkan data."};const perPage={};for(const [key,value] of Object.entries(payload.data.perPage||{}))perPage[key]=numeric(value);return{status:"ok",metrics:{totalVisits:numeric(payload.data.total),perPage,labels:payload.data.labels||{}},note:"Agregat kunjungan publik."};}
+if(source.kind==="kesiswaan"){const k=payload.data&&payload.data.kpi;if(!k)return{status:"unavailable",metrics:null,note:"KPI agregat Kesiswaan belum tersedia."};return{status:"ok",metrics:{total:numeric(k.total),siswaTerlibat:numeric(k.siswaTerlibat),totalSiswa:numeric(k.totalSiswa),totalPoin:numeric(k.totalPoin),perluPembinaan:numeric(k.perluPembinaan),bulanIni:numeric(k.bulanIni),bulanLalu:numeric(k.bulanLalu),beratPeriode:numeric(k.beratPeriode)},note:"Hanya KPI agregat; rincian kelas dan catatan individual tidak disimpan."};}
+if(source.kind==="sarpras"){const d=payload.data;if(!d||!d.updatedAt)return{status:"unavailable",metrics:null,note:"Ringkasan publik belum dipublikasikan oleh pengelola Sarpras."};return{status:"ok",metrics:{aset:numeric(d.aset),ruangan:numeric(d.ruangan),baik:numeric(d.baik),perluPerbaikan:numeric(d.perluPerbaikan),rusakBerat:numeric(d.rusakBerat),belumDinilai:numeric(d.belumDinilai),perluPenanganan:numeric(d.perluPenanganan),indeksKesehatan:d.indeksKesehatan==null?null:numeric(d.indeksKesehatan),tiketTerbuka:numeric(d.tiketTerbuka),sourceUpdatedAt:d.updatedAt},note:"Ringkasan publik yang diterbitkan pengelola; tanpa identitas atau rincian transaksi."};}
+return{status:"unavailable",metrics:null,note:"Jenis KPI tidak dikenali."};
+}
+async function makeKpiInsights(env,source,metrics,previous,capturedAt){
+const day=capturedAt.slice(0,10),items=[],add=(priority,slug,title,message,evidence)=>items.push({priority,slug,title,message,evidence});
+if(source.kind==="visits"){const current=numeric(metrics.totalVisits),before=previous?numeric(previous.totalVisits):null;if(before!==null&&current>before)add("info","visit-growth","Aktivitas kunjungan bertambah","Tercatat "+(current-before).toLocaleString("id-ID")+" kunjungan baru sejak snapshot sebelumnya.",{sebelumnya:before,sekarang:current,selisih:current-before});if(before!==null&&current<before)add("info","counter-reset","Penghitung kunjungan berubah","Angka kumulatif lebih rendah dari snapshot sebelumnya. Periksa kemungkinan reset atau perubahan sumber penghitung.",{sebelumnya:before,sekarang:current});}
+if(source.kind==="kesiswaan"){const before=previous?numeric(previous.total):null;if(before!==null&&metrics.total>before)add("info","record-growth","Catatan agregat bertambah","Jumlah catatan pelanggaran agregat bertambah "+(metrics.total-before)+" sejak snapshot sebelumnya. Tinjau konteks dan kualitas pencatatan sebelum menarik kesimpulan.",{sebelumnya:before,sekarang:metrics.total,selisih:metrics.total-before});if(metrics.perluPembinaan>0)add("medium","coaching-followup","Ada agregat yang memerlukan tindak lanjut pembinaan",metrics.perluPembinaan+" siswa masuk indikator pembinaan pada ringkasan publik. Ini bukan identifikasi individu; tindak lanjut harus melalui petugas berwenang.",{perluPembinaan:metrics.perluPembinaan});}
+if(source.kind==="sarpras"){if(metrics.perluPenanganan>0)add("medium","asset-attention","Aset memerlukan perhatian",metrics.perluPenanganan+" unit aset tercatat perlu penanganan pada ringkasan publik. Prioritaskan verifikasi kondisi fisik dan rencana pemeliharaan.",{perluPenanganan:metrics.perluPenanganan,rusakBerat:metrics.rusakBerat,perluPerbaikan:metrics.perluPerbaikan});if(metrics.belumDinilai>0)add("info","asset-unassessed","Masih ada aset belum dinilai",metrics.belumDinilai+" unit belum memiliki penilaian kondisi pada ringkasan publik.",{belumDinilai:metrics.belumDinilai});}
+for(const item of items){const dedupe=source.key+":"+item.slug+":"+day;await env.DB.prepare("INSERT OR IGNORE INTO agent_insights (id,module_key,created_at,priority,title,message,evidence_json,mode,source_url,dedupe_key) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(uid(),source.key,capturedAt,item.priority,item.title,item.message,JSON.stringify(item.evidence),"rule-based",source.url,dedupe).run();}
+}
+async function collectPublicKpis(env){
+const capturedAt=now();return await Promise.all(KPI_SOURCES.map(async source=>{let normalized;try{const response=await requestText(source.url,{"User-Agent":"Raka-AI-Agent-Office/1.1","Accept":"application/json"},9000);normalized=response.ok?normalizeKpi(source,JSON.parse(response.body)):{status:"error",metrics:null,note:"Endpoint publik merespons HTTP "+response.status+"."};}catch{normalized={status:"error",metrics:null,note:"Sumber KPI publik sementara tidak dapat dibaca."};}
+const previousRow=await env.DB.prepare("SELECT metrics_json FROM kpi_snapshots WHERE module_key=? AND status='ok' ORDER BY captured_at DESC LIMIT 1").bind(source.key).first<{metrics_json:string}>();const previous=previousRow?JSON.parse(previousRow.metrics_json):null;
+await env.DB.prepare("INSERT INTO kpi_snapshots (id,module_key,source_label,source_url,captured_at,status,metrics_json,note) VALUES (?,?,?,?,?,?,?,?)").bind(uid(),source.key,source.label,source.url,capturedAt,normalized.status,normalized.metrics?JSON.stringify(normalized.metrics):null,normalized.note).run();
+if(normalized.status==="ok")await makeKpiInsights(env,source,normalized.metrics,previous,capturedAt);
+return{module_key:source.key,source_label:source.label,source_url:source.url,captured_at:capturedAt,status:normalized.status,metrics:normalized.metrics,note:normalized.note};}));
+}
+
 async function getRepoSnapshot(){
  const headers={"Accept":"application/vnd.github+json","User-Agent":"Raka-AI-Agent-Office/1.0","X-GitHub-Api-Version":"2022-11-28"};
  const rr=await requestText("https://api.github.com/repos/"+OWNER+"/"+REPO,headers);
@@ -102,15 +132,17 @@ async function statusResponse(env:Env){
   env.DB.prepare("SELECT id,started_at,finished_at,status,target_url,repo_commit,summary_json,duration_ms FROM audit_runs ORDER BY started_at DESC LIMIT 1").first<any>(),
   env.DB.prepare("SELECT id,started_at,finished_at,status,target_url,repo_commit,summary_json,duration_ms FROM audit_runs WHERE status='completed' ORDER BY started_at DESC LIMIT 1").first<any>()
  ]);
- if(!latest&&!lastSuccessful)return Response.json({ok:true,latest:null,display:null,agents:[],findings:[],history:[]},{headers:{"Cache-Control":"no-store"}});
+ if(!latest&&!lastSuccessful)return Response.json({ok:true,latest:null,display:null,agents:[],findings:[],history:[],kpis:[],insights:[]},{headers:{"Cache-Control":"no-store"}});
  const display=latest&&(latest.status==="completed"||latest.status==="warning")?latest:(lastSuccessful||latest);
- const [agents,findings,history]=await Promise.all([
+ const [agents,findings,history,kpiRows,insightRows]=await Promise.all([
   env.DB.prepare("SELECT agent_key,agent_name,state,score,findings_count,started_at,finished_at,summary FROM audit_agents WHERE run_id=? ORDER BY rowid").bind(display.id).all(),
   env.DB.prepare("SELECT id,agent_key,severity,category,title,description,evidence,recommendation,source_path,line_number FROM audit_findings WHERE run_id=? ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,created_at DESC LIMIT 100").bind(display.id).all(),
-  env.DB.prepare("SELECT id,started_at,finished_at,status,summary_json,duration_ms FROM audit_runs ORDER BY started_at DESC LIMIT 8").all()
+  env.DB.prepare("SELECT id,started_at,finished_at,status,summary_json,duration_ms FROM audit_runs ORDER BY started_at DESC LIMIT 8").all(),
+  env.DB.prepare("SELECT s.module_key,s.source_label,s.source_url,s.captured_at,s.status,s.metrics_json,s.note FROM kpi_snapshots s JOIN (SELECT module_key,MAX(captured_at) AS captured_at FROM kpi_snapshots GROUP BY module_key) latest ON latest.module_key=s.module_key AND latest.captured_at=s.captured_at ORDER BY s.module_key").all(),
+  env.DB.prepare("SELECT id,module_key,created_at,priority,title,message,evidence_json,mode,source_url FROM agent_insights ORDER BY created_at DESC LIMIT 12").all()
  ]);
  const normalized=(r:any)=>r?{...r,summary:r.summary_json?JSON.parse(r.summary_json):null}:null;
- return Response.json({ok:true,latest:normalized(latest),lastSuccessful:normalized(lastSuccessful),display:normalized(display),agents:agents.results,findings:findings.results,history:history.results.map(normalized)},{headers:{"Cache-Control":"no-store, max-age=0"}});
+ return Response.json({ok:true,latest:normalized(latest),lastSuccessful:normalized(lastSuccessful),display:normalized(display),agents:agents.results,findings:findings.results,history:history.results.map(normalized),kpis:kpiRows.results.map((x:any)=>({...x,metrics:x.metrics_json?JSON.parse(x.metrics_json):null})),insights:insightRows.results.map((x:any)=>({...x,evidence:x.evidence_json?JSON.parse(x.evidence_json):null}))},{headers:{"Cache-Control":"no-store, max-age=0"}});
 }
 export default{
  async fetch(request:Request,env:Env):Promise<Response>{
@@ -119,10 +151,10 @@ export default{
   if(u.pathname==="/api/office/run"&&request.method==="POST"){
    const recent=await env.DB.prepare("SELECT started_at FROM audit_runs ORDER BY started_at DESC LIMIT 1").first<{started_at:string}>();
    if(recent&&Date.now()-Date.parse(recent.started_at)<10*60*1000)return Response.json({ok:false,error:"Audit manual dibatasi satu kali setiap 10 menit.",retryAfterSeconds:Math.ceil((600000-(Date.now()-Date.parse(recent.started_at)))/1000)},{status:429,headers:{"Cache-Control":"no-store"}});
-   try{return Response.json({ok:true,...await runAudit(env,"manual")},{headers:{"Cache-Control":"no-store"}});}catch{return Response.json({ok:false,error:"Audit tidak selesai. Periksa konektivitas sumber dan coba kembali."},{status:502,headers:{"Cache-Control":"no-store"}});}
+   try{const audit=await runAudit(env,"manual");const kpis=await collectPublicKpis(env).catch(()=>[]);return Response.json({ok:true,...audit,kpis},{headers:{"Cache-Control":"no-store"}});}catch{return Response.json({ok:false,error:"Audit tidak selesai. Periksa konektivitas sumber dan coba kembali."},{status:502,headers:{"Cache-Control":"no-store"}});}
   }
   if(u.pathname.startsWith("/api/office/"))return Response.json({ok:false,error:"Not found"},{status:404});
   return env.ASSETS.fetch(request);
  },
- async scheduled(_event:ScheduledEvent,env:Env,ctx:ExecutionContext){ctx.waitUntil(runAudit(env,"cron"));}
+ async scheduled(_event:ScheduledEvent,env:Env,ctx:ExecutionContext){ctx.waitUntil(Promise.allSettled([runAudit(env,"cron"),collectPublicKpis(env)]));}
 };
