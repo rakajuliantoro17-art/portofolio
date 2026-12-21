@@ -5,5 +5,5 @@
   "compatibility_date": "2026-12-21",
   "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
   "d1_databases": [{ "binding": "DB", "database_name": "raka-portfolio-agent-office", "database_id": "5aff7d6c-395a-424e-903f-8d2e12948948" }],
-  "triggers": { "crons": ["*/30 * * * *"] }
+  "triggers": { "crons": ["*/30 * * * *", "0 0,3,6,9 * * *"] }
 }

@@ -99,6 +99,13 @@ Baseline dikumpulkan pada tahap discovery. Target angka final ditetapkan bersama
 - Outputs: ringkasan run, status 12 agen, dan findings.
 - PINTUKU tetap berada di repository dan sistemnya sendiri; prototipe audit tidak menulis ke sana.
 
+## Operasional harian dan insight KPI publik
+Sebagai demonstrator, AI Agent Office menjalankan empat shift simulasi terjadwal setiap hari pukul 07.00, 10.00, 13.00, dan 16.00 WIB. Dua belas peran operasional dibagi menjadi tiga agent per shift, dengan status dan catatan aktivitas yang disimpan di Cloudflare D1.
+
+Sumber insight tahap awal dibatasi pada endpoint agregat publik Kesiswaan PINTUKU (`/api/kesiswaan?op=dashboard&periode=tahun`). Worker hanya menyimpan allowlist angka KPI, tren bulanan, komposisi kategori, dan agregat tingkat kelas X/XI/XII. Daftar kejadian terbaru, rincian kelas, identitas, NIS, serta data privat tidak disimpan. Bila endpoint mengembalikan mode DEMO, dashboard menandainya secara eksplisit dan insight tidak boleh diklaim sebagai kondisi sekolah aktual.
+
+Insight dihitung dengan aturan deterministik untuk membantu membaca perubahan bulanan, cakupan agregat, komposisi kategori, dan kesegaran data. Ini merupakan simulasi alur kerja agent, bukan 12 LLM independen, bukan sistem prediksi siswa, dan bukan mesin keputusan disiplin. Seluruh interpretasi dan tindak lanjut tetap memerlukan verifikasi manusia.
+
 ## Risiko dan mitigasi
 - False positive/false negative: verifikasi manual, uji dengan kasus pembanding, dan label confidence.
 - Akses tidak sah ke dashboard: URL tersembunyi bukan kontrol keamanan; pasang Cloudflare Access sebelum demo sensitif atau penggunaan rutin.
