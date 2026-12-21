@@ -20,7 +20,7 @@ async function getRepoSnapshot(){
  const tr=await requestText("https://api.github.com/repos/"+OWNER+"/"+REPO+"/git/trees/"+encodeURIComponent(repo.default_branch||"main")+"?recursive=1",headers);
  if(!tr.ok)throw new Error("GitHub source tree unavailable ("+tr.status+")");
  const tree=JSON.parse(tr.body), paths:string[]=(tree.tree||[]).filter((x:any)=>x.type==="blob").map((x:any)=>x.path);
- const ranked=paths.filter(p=>/(^|\/)(api|src|docs|\.github\/workflows)\//i.test(p)&&/\.(ts|tsx|js|jsx|mjs|cjs|json|yml|yaml|html|md|sql)$/i.test(p)&&!/(^|\/)(node_modules|dist|build|coverage|vendor)\//i.test(p)&&!(/(\.min\.js|\.map)$/i.test(p))).sort((a,b)=>{
+ const ranked=paths.filter(p=>(p==="package.json"||p==="vercel.json"||p.startsWith(".github/workflows/")||/(^|\/)(api|src|docs)\//i.test(p))&&/\.(ts|tsx|js|jsx|mjs|cjs|json|yml|yaml|html|md|sql)$/i.test(p)&&!/(^|\/)(node_modules|dist|build|coverage|vendor)\//i.test(p)&&!(/(\.min\.js|\.map)$/i.test(p))).sort((a,b)=>{
  const rank=(p:string)=>(/^api\//.test(p)?0:/^src\/.*(auth|security|api|route|index)/i.test(p)?1:/^vercel\.json$|^package\.json$|^\.github\/workflows\//.test(p)?2:/^docs\//.test(p)?4:3);
  return rank(a)-rank(b)||a.localeCompare(b);
  }).slice(0,42);
