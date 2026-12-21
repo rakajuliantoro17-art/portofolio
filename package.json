@@ -1,11 +1,21 @@
 {
-  "name": "yt-auto-clipper",
+  "name": "raka-aditya-portfolio",
+  "private": true,
   "version": "1.0.0",
   "type": "module",
-  "dependencies": {
-    "youtube-transcript": "^1.0.6"
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "wrangler deploy",
+    "check": "astro check"
   },
-  "engines": {
-    "node": "20.x"
+  "dependencies": {
+    "@astrojs/check": "^0.9.4",
+    "astro": "^5.7.0",
+    "typescript": "^5.7.3"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   }
 }
