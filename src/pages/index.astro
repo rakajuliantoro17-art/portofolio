@@ -2,6 +2,7 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { profile } from "../data/profile";
 import { projects } from "../data/projects";
+import { youtubeVideos } from "../data/media";
 ---
 <SiteLayout title="Raka Aditya Juliantoro — Belajar. Berkarya. Berdampak." description="Portofolio Raka Aditya Juliantoro: pendidik, Digital Skills Trainer, dan penggiat teknologi kreatif." active="home">
   <section class="wrap hero" id="home">
@@ -33,6 +34,13 @@ import { projects } from "../data/projects";
       <article class="card glass"><div class="number">01</div><h3>Biografi singkat</h3>{profile.biography.map(paragraph => <p style="margin-top:12px">{paragraph}</p>)}</article>
       <article class="card glass"><div class="number">02</div><h3>Peran dan kontribusi</h3>{profile.roles.map((role,index)=><p style="margin:13px 0">0{index+1} — {role}</p>)}<div style="margin-top:18px"><span class="pill">Pendidikan</span><span class="pill">Teknologi</span><span class="pill">Kreativitas</span><span class="pill">Problem solving</span></div></article>
     </div>
+    {youtubeVideos.map((video,index) => <article class="card glass" style="margin-top:18px">
+      <div class="meta">Personal story · Video {String(index + 1).padStart(2,"0")}</div>
+      <h3 style="margin:9px 0 6px">{video.title}</h3>
+      <p style="margin-bottom:16px">{video.description}</p>
+      <iframe class="video" style="width:100%;aspect-ratio:16/9;border:0;border-radius:17px;background:#050914" src={"https://www.youtube-nocookie.com/embed/"+video.videoId} title={video.title} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      <p style="margin-top:12px">Jika pemutaran tertanam tidak tersedia, <a href={"https://www.youtube.com/watch?v="+video.videoId} target="_blank" rel="noreferrer" style="color:var(--cyan)">tonton di YouTube ↗</a>.</p>
+    </article>)}
   </section>
 
   <section class="wrap wrap-section" id="fokus">
@@ -77,7 +85,6 @@ import { projects } from "../data/projects";
     <div class="section-head"><div class="eyebrow">07 / Working principles</div><h2>Prinsip dalam berkarya.</h2></div>
     <div class="grid three">{profile.principles.map((principle,index)=><article class="card glass"><div class="number">0{index+1}</div><h3>{principle.title}</h3><p>{principle.text}</p></article>)}</div>
   </section>
-
 
   <section class="wrap wrap-section" id="kontak">
     <div class="contact glass"><div><div class="eyebrow">08 / Contact & collaboration</div><h2>Mari bertukar gagasan.</h2><p class="muted">Terbuka untuk percakapan dan kolaborasi seputar pendidikan, teknologi, kreativitas, dan pengembangan solusi digital.</p></div><a class="btn primary" href="https://github.com/rakajuliantoro17-art" target="_blank" rel="noreferrer">Profil GitHub ↗</a></div>

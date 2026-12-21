@@ -5,5 +5,11 @@ export const gallery = [
   { title: "Karya dan eksplorasi", src: "/images/gallery/creative-01.webp", type: "image", caption: "Karya desain, AI, dan fotografi." }
 ];
 
-// Isi dengan ID video YouTube (bagian setelah v= atau youtu.be/).
-export const youtubeVideos: { title: string; videoId: string; description: string }[] = [];
+// Tambahkan video baru dengan mengisi judul, ID video, dan deskripsi.
+export const youtubeVideos: { title: string; videoId: string; description: string }[] = [
+  {
+    title: "Video biografi",
+    videoId: "4PoK8CbU95w",
+    description: "Video pilihan untuk mengenal profil dan perjalanan pribadi."
+  }
+];
