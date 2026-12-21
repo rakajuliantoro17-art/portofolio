@@ -26,6 +26,35 @@ async function requestText(url:string,headers:Record<string,string>={},timeout=9
  throw lastError instanceof Error?lastError:new Error("External source request failed");
 }
 
+
+const REG_SOURCES=[
+{key:"kemendikdasmen_jdih",label:"JDIH Kemendikdasmen",url:"https://jdih.kemendikdasmen.go.id/",kind:"official"},
+{key:"kemendikdasmen_index",label:"Portal Peraturan Kemendikdasmen",url:"https://paudpedia.kemendikdasmen.go.id/tata-kelola/peraturan",kind:"official"},
+{key:"bbpmp_jatim",label:"BBPMP Jawa Timur",url:"https://bbpmpjatim.kemendikdasmen.go.id/feed/",kind:"regional"},
+{key:"dindik_jatim",label:"Dinas Pendidikan Jawa Timur",url:"https://www.dindik.jatimprov.go.id/",kind:"provincial"},
+{key:"jdih_jatim",label:"JDIH Jawa Timur",url:"https://jdih.jatimprov.go.id/",kind:"official"}
+];
+const REG_SEEDS=[
+{title:"Permendikdasmen Nomor 1 Tahun 2026 — Standar Proses Pendidikan",url:"https://peraturan.bpk.go.id/Details/344196/permendikdasmen-no-1-tahun-2026",date:"2026-01-05",topic:"Pembelajaran",priority:"high",summary:"Mengatur perencanaan pembelajaran, pelaksanaan pembelajaran, dan penilaian proses pembelajaran; berlaku sejak 5 Januari 2026 menurut metadata BPK.",action:"Wakasek Kurikulum menelaah perencanaan, pelaksanaan, asesmen, supervisi, dan pengembangan kompetensi guru. Verifikasi naskah lengkap dan ketentuan peralihan."},
+{title:"Permendikdasmen Nomor 6 Tahun 2026 — Budaya Sekolah Aman dan Nyaman",url:"https://peraturan.bpk.go.id/Details/345185/permendikdasmen-no-6-tahun-2026",date:"2026-01-09",topic:"Sekolah aman",priority:"high",summary:"Mengatur budaya sekolah aman dan nyaman, pelindungan fisik, kesejahteraan psikologis, keamanan sosiokultural, dan keamanan digital; berlaku sejak 9 Januari 2026 menurut metadata BPK.",action:"Kepala Sekolah, Kesiswaan, BK, dan wali kelas menelaah SOP pencegahan, pelaporan, pelindungan identitas, dukungan korban, dan pemantauan."}
+];
+function regText(s:string){return s.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/\s+/g," ").trim();}
+function regClass(title:string,body:string,kind:string){const t=(title+" "+body).toLowerCase();let topic="Umum",owner="Kepala Sekolah dan unit terkait",action="Tinjau naskah resmi, relevansi untuk SMA, penanggung jawab, tenggat, dan bukti implementasi.",priority=kind==="provincial"||kind==="regional"?"medium":"info";
+if(/kurikulum|pembelajaran|asesmen|standar proses|standar isi/.test(t)){topic="Pembelajaran";owner="Wakasek Kurikulum dan guru";action="Telaah kurikulum operasional, perencanaan pembelajaran, asesmen, supervisi, dan pengembangan guru.";}
+else if(/sekolah aman|kekerasan|perundungan|perlindungan anak|budaya sekolah/.test(t)){topic="Sekolah aman";owner="Kepala Sekolah, Kesiswaan, BK";action="Telaah SOP pencegahan, pelaporan, perlindungan identitas, dukungan korban, dan keamanan digital.";}
+else if(/sarana|prasarana|bangunan|laboratorium/.test(t)){topic="Sarpras";owner="Wakasek Sarpras";action="Petakan kewajiban fasilitas, keselamatan, pemeliharaan, inventaris, dan pendanaan.";}
+else if(/bosp|bos|pengadaan|belanja barang|keuangan/.test(t)){topic="Keuangan";owner="Kepala Sekolah dan bendahara";action="Periksa komponen belanja, pengadaan, bukti transaksi, pelaporan, dan tenggat.";}
+else if(/dapodik|data pokok pendidikan/.test(t)){topic="Dapodik";owner="Operator Dapodik dan Tata Usaha";action="Periksa periode pemutakhiran, validasi, sinkronisasi, dan penanggung jawab.";}
+else if(/spmb|ppdb|penerimaan murid/.test(t)){topic="SPMB";owner="Panitia SPMB dan Kesiswaan";action="Periksa jalur, persyaratan, jadwal, kuota, pengumuman, dan dokumentasi.";}
+if(/wajib|paling lambat|cut.off|segera|mulai berlaku|berlaku sejak/.test(t))priority="high";return{topic,owner,action,priority};}
+async function saveReg(env:Env,x:any){const c=regClass(x.title,x.body||"",x.kind||"official"),fingerprint=x.url.toLowerCase().replace(/[?#].*$/,"");await env.DB.prepare("INSERT OR IGNORE INTO regulatory_items (id,source_key,source_label,title,url,source_url,published_at,discovered_at,doc_type,topic,priority,summary,recommended_action,owner_unit,status,fingerprint,metadata_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(uid(),x.sourceKey,x.sourceLabel,clip(x.title,320),x.url,x.sourceUrl,x.date||null,now(),x.docType||"Informasi kebijakan",x.topic||c.topic,x.priority||c.priority,clip(x.summary||x.title,900),clip(x.action||c.action,900),c.owner,"needs_review",fingerprint,JSON.stringify({sourceKind:x.kind||"official"})).run();}
+function regCandidates(source:any,html:string){const out:any[]=[];let m;const items=/<item\b[\s\S]*?<\/item>/gi;while((m=items.exec(html))!==null){const b=m[0],title=regText((b.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||""),url=regText((b.match(/<link[^>]*>([\s\S]*?)<\/link>/i)||[])[1]||""),date=regText((b.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i)||[])[1]||""),body=regText((b.match(/<description[^>]*>([\s\S]*?)<\/description>/i)||[])[1]||"");if(title&&url.startsWith("https://"))out.push({title,url,date:date&&!isNaN(Date.parse(date))?new Date(date).toISOString():null,body,docType:"Informasi kebijakan"});}
+if(!out.length){const a=/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;while((m=a.exec(html))!==null){const title=regText(m[2]);if(title.length<12||title.length>300)continue;let url;try{url=new URL(m[1],source.url).toString();}catch{continue;}if(url.startsWith("https://"))out.push({title,url,body:"",date:null,docType:/\.pdf/i.test(url)?"Dokumen PDF":"Informasi kebijakan"});}}return out;}
+async function scanRegulations(env:Env){const id=uid(),started=now(),results:any[]=[];await env.DB.prepare("INSERT INTO regulatory_scans (id,started_at,status,source_count) VALUES (?,?,?,?)").bind(id,started,"running",REG_SOURCES.length).run();
+for(const s of REG_SOURCES){let status="ok",count=0,note="Sumber terbaca.";try{const r=await requestText(s.url,{"User-Agent":"Raka-AI-Agent-Office/1.2","Accept":"text/html,application/rss+xml,application/xml"},10000);if(!r.ok){status="error";note="HTTP "+r.status;}else{for(const x of regCandidates(s,r.body)){if(!/(permendikdasmen|permendikbud|peraturan menteri|keputusan menteri|surat edaran|juknis|petunjuk teknis|standar proses|standar isi|bosp|dapodik|kurikulum|asesmen|sekolah aman|budaya sekolah|sarana prasarana|spmb|pendidikan)/i.test(x.title+" "+x.body))continue;await saveReg(env,{...x,sourceKey:s.key,sourceLabel:s.label,sourceUrl:s.url,kind:s.kind});count++;}if(!count)note="Tidak ditemukan tautan kebijakan yang lolos penyaringan.";}}catch{status="error";note="Sumber tidak dapat diakses.";}results.push({source_key:s.key,source_label:s.label,source_url:s.url,status,items_detected:count,note});}
+for(const x of REG_SEEDS)await saveReg(env,{...x,sourceKey:"verified_baseline",sourceLabel:"Database Peraturan BPK RI",sourceUrl:x.url,kind:"official",docType:"Permendikdasmen"});
+const errors=results.filter(x=>x.status==="error").length,finished=now(),status=errors===results.length?"failed":errors?"partial":"completed";await env.DB.prepare("UPDATE regulatory_scans SET finished_at=?,status=?,results_json=? WHERE id=?").bind(finished,status,JSON.stringify(results),id).run();return{scanId:id,startedAt:started,finishedAt:finished,status,results};}
+
 const KPI_SOURCES=[
 {key:"academic_visits",label:"Akademik · statistik kunjungan",url:TARGET+"/api/akademik?op=stats",kind:"visits"},
 {key:"kesiswaan_visits",label:"Kesiswaan · statistik kunjungan",url:TARGET+"/api/kesiswaan?op=stats",kind:"visits"},
@@ -132,8 +161,9 @@ async function statusResponse(env:Env){
   env.DB.prepare("SELECT id,started_at,finished_at,status,target_url,repo_commit,summary_json,duration_ms FROM audit_runs ORDER BY started_at DESC LIMIT 1").first<any>(),
   env.DB.prepare("SELECT id,started_at,finished_at,status,target_url,repo_commit,summary_json,duration_ms FROM audit_runs WHERE status='completed' ORDER BY started_at DESC LIMIT 1").first<any>()
  ]);
- if(!latest&&!lastSuccessful)return Response.json({ok:true,latest:null,display:null,agents:[],findings:[],history:[],kpis:[],insights:[]},{headers:{"Cache-Control":"no-store"}});
+ if(!latest&&!lastSuccessful)return Response.json({ok:true,latest:null,display:null,agents:[],findings:[],history:[],kpis:[],insights:[],regulations:regulationRows.results,regulatoryScan:regulatoryScan},{headers:{"Cache-Control":"no-store"}});
  const display=latest&&(latest.status==="completed"||latest.status==="warning")?latest:(lastSuccessful||latest);
+ const [regulationRows,regulatoryScan]=await Promise.all([env.DB.prepare("SELECT id,source_key,source_label,title,url,source_url,published_at,discovered_at,doc_type,topic,priority,summary,recommended_action,owner_unit,status,fingerprint FROM regulatory_items ORDER BY discovered_at DESC LIMIT 60").all(),env.DB.prepare("SELECT id,started_at,finished_at,status,source_count,results_json FROM regulatory_scans ORDER BY started_at DESC LIMIT 1").first<any>()]);
  const [agents,findings,history,kpiRows,insightRows]=await Promise.all([
   env.DB.prepare("SELECT agent_key,agent_name,state,score,findings_count,started_at,finished_at,summary FROM audit_agents WHERE run_id=? ORDER BY rowid").bind(display.id).all(),
   env.DB.prepare("SELECT id,agent_key,severity,category,title,description,evidence,recommendation,source_path,line_number FROM audit_findings WHERE run_id=? ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,created_at DESC LIMIT 100").bind(display.id).all(),
@@ -142,12 +172,13 @@ async function statusResponse(env:Env){
   env.DB.prepare("SELECT id,module_key,created_at,priority,title,message,evidence_json,mode,source_url FROM agent_insights ORDER BY created_at DESC LIMIT 12").all()
  ]);
  const normalized=(r:any)=>r?{...r,summary:r.summary_json?JSON.parse(r.summary_json):null}:null;
- return Response.json({ok:true,latest:normalized(latest),lastSuccessful:normalized(lastSuccessful),display:normalized(display),agents:agents.results,findings:findings.results,history:history.results.map(normalized),kpis:kpiRows.results.map((x:any)=>({...x,metrics:x.metrics_json?JSON.parse(x.metrics_json):null})),insights:insightRows.results.map((x:any)=>({...x,evidence:x.evidence_json?JSON.parse(x.evidence_json):null}))},{headers:{"Cache-Control":"no-store, max-age=0"}});
+ return Response.json({ok:true,latest:normalized(latest),lastSuccessful:normalized(lastSuccessful),display:normalized(display),agents:agents.results,findings:findings.results,history:history.results.map(normalized),kpis:kpiRows.results.map((x:any)=>({...x,metrics:x.metrics_json?JSON.parse(x.metrics_json):null})),insights:insightRows.results.map((x:any)=>({...x,evidence:x.evidence_json?JSON.parse(x.evidence_json):null})),regulations:regulationRows.results,regulatoryScan:regulatoryScan},{headers:{"Cache-Control":"no-store, max-age=0"}});
 }
 export default{
  async fetch(request:Request,env:Env):Promise<Response>{
   const u=new URL(request.url);
   if(u.pathname==="/api/office/status"&&request.method==="GET")return statusResponse(env);
+  if(u.pathname==="/api/office/regulations/scan"&&request.method==="POST"){try{return Response.json({ok:true,...await scanRegulations(env)},{headers:{"Cache-Control":"no-store"}});}catch{return Response.json({ok:false,error:"Pemindaian regulasi gagal."},{status:502,headers:{"Cache-Control":"no-store"}});}}
   if(u.pathname==="/api/office/run"&&request.method==="POST"){
    const recent=await env.DB.prepare("SELECT started_at FROM audit_runs ORDER BY started_at DESC LIMIT 1").first<{started_at:string}>();
    if(recent&&Date.now()-Date.parse(recent.started_at)<10*60*1000)return Response.json({ok:false,error:"Audit manual dibatasi satu kali setiap 10 menit.",retryAfterSeconds:Math.ceil((600000-(Date.now()-Date.parse(recent.started_at)))/1000)},{status:429,headers:{"Cache-Control":"no-store"}});
@@ -156,5 +187,5 @@ export default{
   if(u.pathname.startsWith("/api/office/"))return Response.json({ok:false,error:"Not found"},{status:404});
   return env.ASSETS.fetch(request);
  },
- async scheduled(_event:ScheduledEvent,env:Env,ctx:ExecutionContext){ctx.waitUntil(Promise.allSettled([runAudit(env,"cron"),collectPublicKpis(env)]));}
+ async scheduled(_event:ScheduledEvent,env:Env,ctx:ExecutionContext){ctx.waitUntil(Promise.allSettled([runAudit(env,"cron"),collectPublicKpis(env),scanRegulations(env)]));}
 };
