@@ -13,9 +13,11 @@ import { youtubeVideos } from "../data/media";
       <p class="muted" style="font-size:12px;margin-top:16px">{profile.headline} · {profile.location}</p>
       <div class="actions"><a class="btn primary" href="#biografi">Jelajahi profil <span>↗</span></a><a class="btn" href="#proyek">Lihat proyek <span>↓</span></a></div>
     </div>
-    <div class="portrait glass reveal">
-      <img src="/Nighttime%20UNICEF%20City%20Portrait.png" alt="Potret Raka Aditya Juliantoro" fetchpriority="high" />
-      <span class="portrait-tag glass">PERSONAL PROFILE / {new Date().getFullYear()}</span>
+    <div class="portrait-wrap reveal">
+      <div class="portrait glass">
+        <img src="/images/profile-941.webp" srcset="/images/profile-480.webp 480w, /images/profile-941.webp 941w" sizes="(max-width: 760px) 62vw, 380px" width="941" height="1672" alt="Potret Raka Aditya Juliantoro" fetchpriority="high" />
+        <span class="portrait-tag glass">PERSONAL PROFILE / {new Date().getFullYear()}</span>
+      </div>
     </div>
   </section>
 
@@ -76,7 +78,7 @@ import { youtubeVideos } from "../data/media";
   <section class="wrap wrap-section" id="media">
     <div class="section-head"><div class="eyebrow">06 / Visual journal</div><h2>Dokumentasi visual.</h2><p>Potret dan dokumentasi terverifikasi. Koleksi akan bertambah ketika materi visual baru tersedia.</p></div>
     <div class="grid two">
-      <button class="gallery-tile" type="button" data-lightbox data-src="/Nighttime%20UNICEF%20City%20Portrait.png" data-alt="Potret Raka Aditya Juliantoro"><img src="/Nighttime%20UNICEF%20City%20Portrait.png" alt="Potret Raka Aditya Juliantoro" loading="lazy"/><span>Potret profil · Buka foto ↗</span></button>
+      <button class="gallery-tile" type="button" data-lightbox data-src="/images/profile-941.webp" data-alt="Potret Raka Aditya Juliantoro"><img src="/images/profile-941.webp" alt="Potret Raka Aditya Juliantoro" loading="lazy"/><span>Potret profil · Buka foto ↗</span></button>
       <a class="card glass" href="/galeri"><div class="number">↗</div><h3>Galeri & dokumentasi program</h3><p>Lihat halaman galeri untuk dokumentasi visual dan rekaman peluncuran Digital Skills yang tersedia.</p><div class="project-foot"><span>Buka galeri</span><span>↗</span></div></a>
     </div>
   </section>
@@ -87,6 +89,6 @@ import { youtubeVideos } from "../data/media";
   </section>
 
   <section class="wrap wrap-section" id="kontak">
-    <div class="contact glass"><div><div class="eyebrow">08 / Contact & collaboration</div><h2>Mari bertukar gagasan.</h2><p class="muted">Terbuka untuk percakapan dan kolaborasi seputar pendidikan, teknologi, kreativitas, dan pengembangan solusi digital.</p></div><a class="btn primary" href="https://github.com/rakajuliantoro17-art" target="_blank" rel="noreferrer">Profil GitHub ↗</a></div>
+    <div class="contact glass"><div><div class="eyebrow">09 / Contact & collaboration</div><h2>Mari bertukar gagasan.</h2><p class="muted">Terbuka untuk percakapan dan kolaborasi seputar pendidikan, teknologi, kreativitas, dan pengembangan solusi digital.</p></div><a class="btn primary" href="https://github.com/rakajuliantoro17-art" target="_blank" rel="noreferrer">Profil GitHub ↗</a></div>
   </section>
 </SiteLayout>
