@@ -1,0 +1,28 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+const portrait = "/Nighttime%20UNICEF%20City%20Portrait.png";
+const videoId = "zFjZYLe6KKM";
+---
+<SiteLayout title="Galeri & Dokumentasi — Raka Aditya Juliantoro" description="Galeri foto dan dokumentasi Digital Skills." active="gallery">
+  <section class="wrap page-hero">
+    <div class="eyebrow">Visual archive / Photography & documentation</div>
+    <h1>Galeri <span class="gradient">visual.</span></h1>
+    <p>Dokumentasi visual yang tersedia saat ini. Koleksi kegiatan, karya desain, dan fotografi akan ditambahkan secara selektif agar setiap media memiliki konteks dan sumber yang jelas.</p>
+  </section>
+  <section class="wrap wrap-section" style="padding-top:10px">
+    <div class="section-head"><div class="eyebrow">01 / Portrait</div><h2>Potret profil.</h2></div>
+    <div class="grid two">
+      <button class="gallery-tile" type="button" data-lightbox data-src={portrait} data-alt="Potret profil Raka Aditya Juliantoro"><img src={portrait} alt="Potret profil Raka Aditya Juliantoro" loading="eager"/><span>Potret profil · Perbesar ↗</span></button>
+      <article class="card glass"><div class="number">01</div><h3>Raka Aditya Juliantoro</h3><p>Potret profil yang digunakan sebagai identitas visual portofolio.</p><div style="margin-top:18px"><span class="pill">Portrait</span><span class="pill">Profile</span></div></article>
+    </div>
+  </section>
+  <section class="wrap wrap-section">
+    <div class="section-head"><div class="eyebrow">02 / Video archive</div><h2>Rekaman program.</h2><p>Dokumentasi peluncuran Digital Skills yang telah tersedia.</p></div>
+    <article class="card glass">
+      <div class="meta">Digital Skills · ITS × UNICEF</div>
+      <h3 style="margin:9px 0 15px">Rekaman peluncuran program</h3>
+      <iframe class="video" style="width:100%;aspect-ratio:16/9;border:0;border-radius:17px;background:#050914" src={"https://www.youtube-nocookie.com/embed/"+videoId} title="Rekaman peluncuran program Digital Skills" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      <p style="margin-top:12px">Jika pemutaran tertanam tidak tersedia, buka rekaman melalui <a href={"https://www.youtube.com/watch?v="+videoId} target="_blank" rel="noreferrer" style="color:var(--cyan)">YouTube ↗</a>.</p>
+    </article>
+  </section>
+</SiteLayout>

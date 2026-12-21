@@ -1,0 +1,49 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+const stages = [
+  {n:"01",title:"Identifikasi keterampilan",text:"Memetakan minat, kemampuan awal, pengalaman, dan area yang ingin dikembangkan oleh peserta."},
+  {n:"02",title:"Mengenali masalah nyata",text:"Mengamati lingkungan sekolah dan keseharian, mendengarkan kebutuhan pengguna, lalu merumuskan masalah secara spesifik."},
+  {n:"03",title:"Analisis akar masalah",text:"Membedakan gejala dan penyebab, memeriksa asumsi, serta mengumpulkan informasi yang relevan sebelum memilih solusi."},
+  {n:"04",title:"Merancang alternatif solusi",text:"Menghasilkan beberapa alternatif, mempertimbangkan manfaat, risiko, sumber daya, dan kelayakan pelaksanaan."},
+  {n:"05",title:"Membuat dan menguji prototipe",text:"Mewujudkan ide dalam bentuk awal, mengujinya bersama pengguna, dan mencatat umpan balik."},
+  {n:"06",title:"Refleksi dan iterasi",text:"Mengevaluasi hasil, mendokumentasikan pembelajaran, memperbaiki solusi, dan mengomunikasikan proses."}
+];
+---
+<SiteLayout title="Digital Skills — Raka Aditya Juliantoro" description="Pusat dokumentasi pendampingan Digital Skills ITS–UNICEF di SMAN 1 Sooko." active="skills">
+  <section class="wrap page-hero">
+    <div class="eyebrow">Learning hub / ITS × UNICEF</div>
+    <h1>Dari <span class="gradient">zona nyaman</span><br/>menuju ruang bertumbuh.</h1>
+    <p>Ruang pendampingan keterampilan digital yang berangkat dari masalah nyata, mendorong keberanian bereksperimen, dan mengutamakan proses belajar yang dapat diuji.</p>
+    <div class="actions"><a class="btn primary" href="#kerangka">Lihat kerangka belajar ↓</a><a class="btn" href="/galeri">Dokumentasi program ↗</a></div>
+  </section>
+  <section class="wrap wrap-section" style="padding-top:15px">
+    <div class="grid three">
+      <div class="stat glass"><strong>30</strong><span>Peserta didik kelas pendampingan</span></div>
+      <div class="stat glass"><strong>ITS × UNICEF</strong><span>Program Digital Skills</span></div>
+      <div class="stat glass"><strong>Project-based</strong><span>Belajar melalui praktik dan refleksi</span></div>
+    </div>
+  </section>
+  <section class="wrap wrap-section" id="kerangka">
+    <div class="section-head"><div class="eyebrow">01 / Learning framework</div><h2>Kerangka proses belajar.</h2><p>Alur ini merupakan kerangka kerja pendampingan. Urutan dan aktivitas dapat disesuaikan dengan kebutuhan peserta serta materi program.</p></div>
+    <div class="grid two">{stages.map(stage=><article class="card glass"><div class="number">{stage.n}</div><h3>{stage.title}</h3><p>{stage.text}</p></article>)}</div>
+  </section>
+  <section class="wrap wrap-section">
+    <div class="section-head"><div class="eyebrow">02 / Core questions</div><h2>Menguji zona nyaman dengan pertanyaan yang tepat.</h2><p>Perubahan dimulai bukan dari menyalahkan kebiasaan, tetapi dari memahami mengapa kebiasaan itu terbentuk dan apa yang dapat diperbaiki.</p></div>
+    <div class="grid three">
+      <article class="card glass"><h3>Apa masalahnya?</h3><p>Masalah spesifik apa yang dialami, siapa yang terdampak, dan kapan masalah muncul?</p></article>
+      <article class="card glass"><h3>Apa penyebabnya?</h3><p>Apakah penyebab sudah didukung pengamatan atau data, atau masih berupa dugaan?</p></article>
+      <article class="card glass"><h3>Apa bukti solusinya?</h3><p>Bagaimana cara menguji solusi secara sederhana dan mengetahui apakah solusi benar-benar membantu?</p></article>
+    </div>
+  </section>
+  <section class="wrap wrap-section">
+    <div class="feature glass"><div><div class="eyebrow">03 / Documentation workspace</div><h2>Dokumentasi pembelajaran.</h2><p>Bagian ini disiapkan untuk mengelola modul ToT, materi pertemuan, identifikasi skill, logbook peserta, proyek, umpan balik, dan refleksi. Dokumen atau hasil peserta tidak ditampilkan sebelum sumbernya tersedia dan izin publikasinya jelas.</p></div><span class="pill">Konten bertahap · berbasis bukti</span></div>
+  </section>
+  <section class="wrap wrap-section">
+    <div class="section-head"><div class="eyebrow">04 / Resource map</div><h2>Struktur pusat materi.</h2></div>
+    <div class="grid three">
+      <article class="card glass"><div class="number">A</div><h3>Materi & modul</h3><p>Konsep dasar, panduan, lembar kerja, dan materi pendampingan.</p></article>
+      <article class="card glass"><div class="number">B</div><h3>Logbook & proses</h3><p>Catatan kegiatan, kemajuan, hambatan, dan refleksi peserta.</p></article>
+      <article class="card glass"><div class="number">C</div><h3>Karya & evaluasi</h3><p>Prototipe, dokumentasi uji coba, umpan balik, dan evaluasi hasil.</p></article>
+    </div>
+  </section>
+</SiteLayout>
