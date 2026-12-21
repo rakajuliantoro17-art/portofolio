@@ -26,8 +26,10 @@ Di sisi operasional sekolah, layanan digital bertambah dan perlu dipantau dari s
 - Dashboard kantor 12 agen pixel-art.
 - Pemeriksaan halaman publik PINTUKU dan source code publik repository Kelulusan.
 - Pemeriksaan indikator antarmuka, route, identitas/RBAC, privasi, keamanan, dependensi, aksesibilitas, performa, API, QA, dan dokumentasi.
-- Penyimpanan ringkasan siklus audit dan temuan di Cloudflare D1.
-- Pemicu manual dan jadwal terencana setiap 30 menit.
+- Penyimpanan ringkasan siklus audit, snapshot KPI publik, insight berbasis aturan, dan temuan di Cloudflare D1.
+- Pemicu manual dan jadwal tiga kali sehari: 07.00, 12.00, dan 16.00 WIB.
+- Pembacaan endpoint KPI publik PINTUKU untuk Akademik, Kesiswaan, dan Sarpras; hanya field agregat yang diizinkan disimpan.
+- Insight proaktif berbasis aturan, dengan bukti, sumber, dan waktu snapshot; bukan keluaran LLM generatif.
 - Bukti terbatas, rekomendasi, dan status agen.
 
 ### Tidak termasuk
