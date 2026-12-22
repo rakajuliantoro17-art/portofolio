@@ -65,10 +65,10 @@ For the Cloudflare AI binding / AI Gateway catalog, the currently documented mod
 | Provider | Catalog model ID | Initial state |
 |---|---|---|
 | Google Gemini | `google/gemini-3.8-flash` | Primary |
-| Anthropic Claude | `anthropic/claude-sonnet-5.5` | Prepared / inactive |
-| OpenAI | `openai/gpt-6-astra` | Prepared / inactive |
+| Anthropic Claude | Not selected; verify the current account catalog before enabling | Prepared / inactive |
+| OpenAI | Not selected; verify the current account catalog before enabling | Prepared / inactive |
 
-These are catalog identifiers, not direct vendor API model strings. Verify the account's AI Gateway availability, provider credentials/BYOK or prepaid-credit setup, model access, spend limits, and current catalog before enabling any provider. Never put provider credentials in browser code, HTML, Git, prompts, or client-side configuration.
+`google/gemini-3.8-flash` is the verified primary candidate from the Cloudflare model catalog at the time this document was prepared. No Claude or OpenAI model ID is asserted here; verify the current account catalog, provider credentials/BYOK or prepaid-credit setup, model access, and spend limits before enabling either provider. Catalog identifiers are not direct vendor API model strings. Never put provider credentials in browser code, HTML, Git, prompts, or client-side configuration.
 
 Recommended policy:
 - no automatic cross-provider fallback initially;
