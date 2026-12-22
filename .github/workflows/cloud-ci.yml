@@ -1,6 +1,8 @@
 name: Cloud CI
 
 on:
+  push:
+    branches: [chore/cloud-ci-opencode-readiness]
   pull_request:
     branches: [main]
   workflow_dispatch:
