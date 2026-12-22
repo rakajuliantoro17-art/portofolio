@@ -15,7 +15,7 @@ Use the **active OpenCode project** at https://github.com/anomalyco/opencode and
 
 Do not use `opencode-ai/opencode`: that is not the active repository selected for this integration.
 
-Cloudflare documents this harness as experimental. The current guide reports Agents SDK 0.35.1 tested with OpenCode 2.4.3 and requires the OpenCode 2.x SDK/plugin packages (supported range 2.2.3+). Pin compatible versions together and re-check the compatibility matrix before implementation.
+Cloudflare documents this harness as experimental. The current Agents SDK release surfaced in the official release notes is 0.36.2; Cloudflare's compatibility guide specifically reports Agents SDK 0.35.1 tested with OpenCode 2.4.3 and requires the OpenCode 2.x SDK/plugin packages (supported range 2.2.3+). Use the latest compatible `agents` release, pin `@opencode/sdk` and `@opencode/plugin` to compatible 2.x versions, and run the documented preview upgrade test before any production rollout. OpenCode's first startup can change its stored tables and rollback to an older OpenCode version is not supported.
 
 ## 2. Important runtime boundary
 
@@ -141,8 +141,8 @@ These roles are organizational personas and scopes, not twelve independent auton
 9. Connect the AI Office dashboard only after all checks pass.
 10. Keep production deployment and `main` merge as separate approval gates.
 
-## 9. Current implementation status
+## 9. Runtime and resource requirements\n\nCloudflare's current example requires `nodejs_compat`, an `AI` binding, and a SQLite-backed Durable Object class. The existing production Worker diagram currently shows only `ASSETS` and D1 `DB` bindings; it does not show an AI binding or Durable Object binding. Therefore OpenCode cannot be enabled by adding only a route or API key. It requires a Wrangler configuration change, a Durable Object migration, and a preview deployment with separate object storage.\n\nCloudflare's harness guide also states that the embedded Workerd profile has no shell, terminal, or ordinary filesystem. The model can use only bundled custom Worker tools or explicitly configured remote MCP tools. If the goal expands to actual code checkout, shell commands, tests, or repository edits, that is a separate execution service and must not be represented as functionality of this Durable Object.\n\n## 10. Current implementation status
 
 This branch contains the architecture and security decision only. It does not install dependencies, add a Durable Object, create a migration, configure AI Gateway, add secrets, change the Worker, merge code, or deploy production.
 
-The repository currently has an existing `package-lock.json`; dependency changes must update that lockfile in the same change. A connected development machine is required to regenerate it and run the build/type checks. Do not bypass this requirement by changing `package.json` alone.
+The repository currently has an existing `package-lock.json`; dependency changes must update that lockfile in the same change. A connected development machine is required to regenerate it and run the build/type checks. Do not bypass this requirement by changing `package.json` alone. The connected development machine is not currently available through the remote development connector, so no dependency, Wrangler, Durable Object, migration, or runtime code has been changed.
