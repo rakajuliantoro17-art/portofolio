@@ -29,13 +29,14 @@ const hierarchy = [
   <a class="sidebar-brand" href="#dashboard-home"><span class="brand-mark">AO</span><span><b>AI OFFICE</b><small>OPERATIONS CENTER</small></span></a>
   <div class="sidebar-caption">WORKSPACE</div>
   <nav class="office-nav" aria-label="Menu utama">
-    <button class="nav-item active" type="button" data-view="overview"><span>◫</span><b>Ikhtisar</b></button>
-    <button class="nav-item" type="button" data-view="agents"><span>▦</span><b>Kinerja Agen</b><i>12</i></button>
-    <button class="nav-item" type="button" data-view="floor"><span>▤</span><b>Struktur & Lantai</b></button>
-    <button class="nav-item" type="button" data-view="intelligence"><span>⌁</span><b>KPI & Insight</b></button>
-    <button class="nav-item" type="button" data-view="regulations"><span>§</span><b>Regulasi</b></button>
-    <button class="nav-item" type="button" data-view="findings"><span>◈</span><b>Temuan Audit</b></button>
+    <button class="nav-item active" type="button" data-view="overview" aria-label="Ikhtisar" title="Ikhtisar"><span>◫</span><b>Ikhtisar</b></button>
+    <button class="nav-item" type="button" data-view="agents" aria-label="Kinerja Agen" title="Kinerja Agen"><span>▦</span><b>Kinerja Agen</b><i>12</i></button>
+    <button class="nav-item" type="button" data-view="floor" aria-label="Struktur dan Lantai Kerja" title="Struktur & Lantai"><span>▤</span><b>Struktur & Lantai</b></button>
+    <button class="nav-item" type="button" data-view="intelligence" aria-label="KPI dan Insight" title="KPI & Insight"><span>⌁</span><b>KPI & Insight</b></button>
+    <button class="nav-item" type="button" data-view="regulations" aria-label="Regulasi Pendidikan" title="Regulasi"><span>§</span><b>Regulasi</b></button>
+    <button class="nav-item" type="button" data-view="findings" aria-label="Temuan Audit" title="Temuan Audit"><span>◈</span><b>Temuan Audit</b></button>
   </nav>
+  <button class="sidebar-collapse" id="sidebar-toggle" type="button" aria-label="Ciutkan panel navigasi" aria-pressed="false" title="Ciutkan navigasi">‹ <span>Ciutkan panel</span></button>
   <div class="sidebar-bottom"><span class="sidebar-status"><i></i> RULE-BASED ENGINE</span><small>READ-ONLY · HUMAN REVIEW</small><a href="https://sookosip.vercel.app" target="_blank" rel="noreferrer">PINTUKU ↗</a></div>
 </aside>
 <div class="office-content" id="dashboard-home">
@@ -168,10 +169,23 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
 
 /* Adaptive workspace shell overrides */
 .office{width:100%;height:100dvh;min-height:620px;margin:0;padding:0;display:grid;grid-template-columns:258px minmax(0,1fr);overflow:hidden}
-.office-content .hero{min-height:0;padding:0 0 20px}.office-content .toolbar{margin-bottom:18px}.office-content .schedule-strip{margin-bottom:18px}.office-content .agent-work{margin-top:0;margin-bottom:18px}.office-content .tech{margin-top:0}.office-content .intel,.office-content .regulations,.office-content .findings{margin-top:0}.office-content .office-page-heading{margin-bottom:20px}.office-content .hero h1{font-size:clamp(34px,4.5vw,54px)}.office-content .hero p{max-width:780px}.office-content .score{align-self:stretch}.office-content .agent-work-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.office.sidebar-collapsed{grid-template-columns:78px minmax(0,1fr)}
+.office-sidebar{height:100dvh;min-height:0;position:relative;z-index:20;display:flex;flex-direction:column;padding:25px 16px 18px;background:color-mix(in srgb,var(--panel) 96%,#101d35 4%);border-right:1px solid var(--line);box-shadow:12px 0 36px rgba(0,0,0,.08)}
+.sidebar-collapse{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:9px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--muted);font:700 10px Manrope;cursor:pointer}
+.sidebar-collapse:hover{border-color:var(--cyan);color:var(--text)}
+.office.sidebar-collapsed .office-sidebar{padding-inline:9px}
+.office.sidebar-collapsed .sidebar-brand{justify-content:center;padding-inline:0}
+.office.sidebar-collapsed .sidebar-brand>span:last-child,.office.sidebar-collapsed .sidebar-caption,.office.sidebar-collapsed .nav-item b,.office.sidebar-collapsed .nav-item i,.office.sidebar-collapsed .sidebar-bottom small,.office.sidebar-collapsed .sidebar-bottom a,.office.sidebar-collapsed .sidebar-collapse span{display:none}
+.office.sidebar-collapsed .office-nav .nav-item{justify-content:center;padding-inline:5px}
+.office.sidebar-collapsed .office-nav .nav-item>span{width:auto;font-size:18px}
+.office.sidebar-collapsed .sidebar-collapse{font-size:17px}
+.office-content{height:100dvh;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:34px clamp(20px,3vw,48px) 36px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.office-content [data-dashboard-view][hidden]{display:none!important}
+.office-content .hero{min-height:0;padding:0 0 20px}
+.office-content .toolbar{margin-bottom:18px}.office-content .schedule-strip{margin-bottom:18px}.office-content .agent-work{margin-top:0;margin-bottom:18px}.office-content .tech{margin-top:0}.office-content .intel,.office-content .regulations,.office-content .findings{margin-top:0}.office-content .office-page-heading{margin-bottom:20px}.office-content .hero h1{font-size:clamp(34px,4.5vw,54px)}.office-content .hero p{max-width:780px}.office-content .score{align-self:stretch}.office-content .agent-work-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1100px){.office-content .agent-work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.office{grid-template-columns:76px minmax(0,1fr)}}
-@media(max-width:560px){.office{grid-template-columns:62px minmax(0,1fr);min-height:100dvh}.office-content .agent-work-grid{grid-template-columns:1fr}.office-content .hero{grid-template-columns:1fr}.office-content .score{max-width:none}}
+@media(max-width:900px){.office{grid-template-columns:76px minmax(0,1fr)}.office.sidebar-collapsed{grid-template-columns:76px minmax(0,1fr)}.sidebar-collapse{display:none}.office-sidebar{padding:18px 9px}.sidebar-brand{justify-content:center;padding:2px 0 20px}.sidebar-brand>span:last-child,.sidebar-caption,.nav-item b,.nav-item i,.sidebar-bottom small,.sidebar-bottom a{display:none}.office-nav{gap:8px}.nav-item{justify-content:center;padding:12px 5px}.nav-item>span{width:auto;font-size:18px}.sidebar-bottom{justify-items:center;padding:14px 0 0}.sidebar-status{font-size:0}.sidebar-status i{width:9px;height:9px}}
+@media(max-width:560px){.office{grid-template-columns:62px minmax(0,1fr);min-height:100dvh}.office.sidebar-collapsed{grid-template-columns:62px minmax(0,1fr)}.office-content{padding:22px 13px 28px}.office-content .agent-work-grid{grid-template-columns:1fr}.office-content .hero{grid-template-columns:1fr}.office-content .score{max-width:none}}
 </style>
 <script is:inline>
 (()=>{
@@ -280,6 +294,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
  if(pixelCanvas){drawPixelScene(0);if(!pixelReduced)pixelRaf=requestAnimationFrame(pixelLoop);document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(pixelRaf)}else if(!pixelReduced)pixelRaf=requestAnimationFrame(pixelLoop);});}
  let auditRunning=false,shiftIndex=0;
  // Dashboard shell: setiap menu menampilkan satu workspace, bukan anchor panjang.
+ const sidebarToggle=document.querySelector("#sidebar-toggle");
+ sidebarToggle?.addEventListener("click",()=>{const collapsed=document.querySelector(".office").classList.toggle("sidebar-collapsed");sidebarToggle.setAttribute("aria-pressed",String(collapsed));sidebarToggle.setAttribute("aria-label",collapsed?"Perluas panel navigasi":"Ciutkan panel navigasi");sidebarToggle.title=collapsed?"Perluas navigasi":"Ciutkan navigasi";sidebarToggle.querySelector("span").textContent=collapsed?"Perluas panel":"Ciutkan panel";sidebarToggle.firstChild.textContent=collapsed?"› ":"‹ ";});
+
  const dashboardViews={
   overview:[".hero",".toolbar",".schedule-strip",".agent-work .mgmt"],
   agents:[".agent-work .agent-grid-title","#agent-work-grid",".agent-work-note"],
