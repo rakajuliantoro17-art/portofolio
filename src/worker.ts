@@ -1,4 +1,16 @@
-type Env = any;
+interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+  all<T = Record<string, unknown>>(): Promise<{ results: T[]; success: boolean }>;
+  run(): Promise<unknown>;
+}
+interface D1Database {
+  prepare(query: string): D1PreparedStatement;
+  batch(statements: D1PreparedStatement[]): Promise<unknown[]>;
+}
+interface WorkerExecutionContext { waitUntil(promise: Promise<unknown>): void; }
+interface WorkerScheduledEvent { scheduledTime: number; cron: string; }
+type Env = { DB: D1Database; ASSETS: { fetch(request: Request): Promise<Response> } };
 type Severity = "critical" | "high" | "medium" | "low" | "info";
 type Finding = { severity: Severity; category: string; title: string; description: string; evidence?: string; recommendation: string; sourcePath?: string; lineNumber?: number; agentKey?: string };
 type AgentResult = { id: string; name: string; role: string; state: "completed" | "warning" | "error"; score: number; summary: string; findings: Finding[]; startedAt: string; finishedAt: string };
@@ -64,13 +76,15 @@ const KPI_SOURCES=[
 function numeric(value:any):number{const n=Number(value);return Number.isFinite(n)?n:0;}
 function normalizeKpi(source:any,payload:any):any{
 if(!payload||payload.success!==true)return{status:"unavailable",metrics:null,note:"Endpoint belum menyediakan agregat publik."};
-if(source.kind==="visits"){if(payload.configured===false||!payload.data)return{status:"unavailable",metrics:null,note:"Penghitung statistik belum dikonfigurasi atau belum menerbitkan data."};const perPage={};for(const [key,value] of Object.entries(payload.data.perPage||{}))perPage[key]=numeric(value);return{status:"ok",metrics:{totalVisits:numeric(payload.data.total),perPage,labels:payload.data.labels||{}},note:"Agregat kunjungan publik."};}
+if(source.kind==="visits"){if(payload.configured===false||!payload.data)return{status:"unavailable",metrics:null,note:"Penghitung statistik belum dikonfigurasi atau belum menerbitkan data."};const perPage:Record<string,number>={};for(const [key,value] of Object.entries(payload.data.perPage||{}))perPage[key]=numeric(value);return{status:"ok",metrics:{totalVisits:numeric(payload.data.total),perPage,labels:payload.data.labels||{}},note:"Agregat kunjungan publik."};}
 if(source.kind==="kesiswaan"){const k=payload.data&&payload.data.kpi;if(!k)return{status:"unavailable",metrics:null,note:"KPI agregat Kesiswaan belum tersedia."};return{status:"ok",metrics:{total:numeric(k.total),siswaTerlibat:numeric(k.siswaTerlibat),totalSiswa:numeric(k.totalSiswa),totalPoin:numeric(k.totalPoin),perluPembinaan:numeric(k.perluPembinaan),bulanIni:numeric(k.bulanIni),bulanLalu:numeric(k.bulanLalu),beratPeriode:numeric(k.beratPeriode)},note:"Hanya KPI agregat; rincian kelas dan catatan individual tidak disimpan."};}
 if(source.kind==="sarpras"){const d=payload.data;if(!d||!d.updatedAt)return{status:"unavailable",metrics:null,note:"Ringkasan publik belum dipublikasikan oleh pengelola Sarpras."};return{status:"ok",metrics:{aset:numeric(d.aset),ruangan:numeric(d.ruangan),baik:numeric(d.baik),perluPerbaikan:numeric(d.perluPerbaikan),rusakBerat:numeric(d.rusakBerat),belumDinilai:numeric(d.belumDinilai),perluPenanganan:numeric(d.perluPenanganan),indeksKesehatan:d.indeksKesehatan==null?null:numeric(d.indeksKesehatan),tiketTerbuka:numeric(d.tiketTerbuka),sourceUpdatedAt:d.updatedAt},note:"Ringkasan publik yang diterbitkan pengelola; tanpa identitas atau rincian transaksi."};}
 return{status:"unavailable",metrics:null,note:"Jenis KPI tidak dikenali."};
 }
 async function makeKpiInsights(env:Env,source:any,metrics:any,previous:any,capturedAt:string):Promise<void>{
-const day=capturedAt.slice(0,10),items=[],add=(priority:string,slug:string,title:string,message:string,evidence:any)=>items.push({priority,slug,title,message,evidence});
+type InsightItem = { priority: string; slug: string; title: string; message: string; evidence: unknown };
+const day=capturedAt.slice(0,10),items:InsightItem[]=[];
+const add=(priority:string,slug:string,title:string,message:string,evidence:unknown):void=>{items.push({priority,slug,title,message,evidence});};
 if(source.kind==="visits"){const current=numeric(metrics.totalVisits),before=previous?numeric(previous.totalVisits):null;if(before!==null&&current>before)add("info","visit-growth","Aktivitas kunjungan bertambah","Tercatat "+(current-before).toLocaleString("id-ID")+" kunjungan baru sejak snapshot sebelumnya.",{sebelumnya:before,sekarang:current,selisih:current-before});if(before!==null&&current<before)add("info","counter-reset","Penghitung kunjungan berubah","Angka kumulatif lebih rendah dari snapshot sebelumnya. Periksa kemungkinan reset atau perubahan sumber penghitung.",{sebelumnya:before,sekarang:current});}
 if(source.kind==="kesiswaan"){const before=previous?numeric(previous.total):null;if(before!==null&&metrics.total>before)add("info","record-growth","Catatan agregat bertambah","Jumlah catatan pelanggaran agregat bertambah "+(metrics.total-before)+" sejak snapshot sebelumnya. Tinjau konteks dan kualitas pencatatan sebelum menarik kesimpulan.",{sebelumnya:before,sekarang:metrics.total,selisih:metrics.total-before});if(metrics.perluPembinaan>0)add("medium","coaching-followup","Ada agregat yang memerlukan tindak lanjut pembinaan",metrics.perluPembinaan+" siswa masuk indikator pembinaan pada ringkasan publik. Ini bukan identifikasi individu; tindak lanjut harus melalui petugas berwenang.",{perluPembinaan:metrics.perluPembinaan});}
 if(source.kind==="sarpras"){if(metrics.perluPenanganan>0)add("medium","asset-attention","Aset memerlukan perhatian",metrics.perluPenanganan+" unit aset tercatat perlu penanganan pada ringkasan publik. Prioritaskan verifikasi kondisi fisik dan rencana pemeliharaan.",{perluPenanganan:metrics.perluPenanganan,rusakBerat:metrics.rusakBerat,perluPerbaikan:metrics.perluPerbaikan});if(metrics.belumDinilai>0)add("info","asset-unassessed","Masih ada aset belum dinilai",metrics.belumDinilai+" unit belum memiliki penilaian kondisi pada ringkasan publik.",{belumDinilai:metrics.belumDinilai});}
@@ -188,5 +202,5 @@ export default{
   if(u.pathname.startsWith("/api/office/"))return Response.json({ok:false,error:"Not found"},{status:404});
   return env.ASSETS.fetch(request);
  },
- async scheduled(_event:ScheduledEvent,env:Env,ctx:ExecutionContext){ctx.waitUntil(Promise.allSettled([runAudit(env,"cron"),collectPublicKpis(env),scanRegulations(env)]));}
+ async scheduled(_event:WorkerScheduledEvent,env:Env,ctx:WorkerExecutionContext){ctx.waitUntil(Promise.allSettled([runAudit(env,"cron"),collectPublicKpis(env),scanRegulations(env)]));}
 };

@@ -1,13 +1,15 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { projects } from "../../data/projects";
-const slugify = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+import type { Project } from "../../data/projects";
+type ProjectDetails = { intro: string; sections: [string, string][]; links: { label: string; url: string }[] };
+const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
 export function getStaticPaths() {
-  const makeSlug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
-  return projects.map(project => ({ params: { slug: makeSlug(project.title) }, props: { project } }));
+  const makeSlug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+  return projects.map((project: Project) => ({ params: { slug: makeSlug(project.title) }, props: { project } }));
 }
 const { project } = Astro.props;
-const details = {
+const details: Record<string, ProjectDetails> = {
   "pintuku": {
     intro: "PINTUKU dirancang sebagai pintu masuk terpadu untuk layanan dan informasi sekolah. Pendekatan utamanya adalah menyatukan pengalaman layanan yang sebelumnya tersebar ke dalam modul-modul yang saling terhubung.",
     sections: [

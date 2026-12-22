@@ -118,9 +118,11 @@ const nav = [
     @media(max-width:520px){.hero .actions .btn{flex:1}.page-hero .actions .btn{width:100%}}
     @media(prefers-reduced-transparency:reduce){.glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg2)}.liquid-bg{display:none}}
     @media(prefers-reduced-motion:reduce){.io{opacity:1;translate:none}}
-  </style>
+  
+    .office-mode{overflow:hidden}.office-mode .topbar,.office-mode .bottom-dock,.office-mode>footer.wrap.footer{display:none!important}.office-mode #main{height:100dvh;min-height:0;overflow:hidden}.office-mode #main>.office{height:100dvh}
+</style>
 </head>
-<body>
+<body class={active === "office" ? "office-mode" : ""}>
   <div class="liquid-bg" aria-hidden="true"><i></i><i></i><i></i></div>
   <a class="skip" href="#main">Lewati ke konten</a>
   <header class="topbar glass">
