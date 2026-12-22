@@ -50,6 +50,7 @@ Do not claim all five sources are reliably monitored. A failed source is not evi
 Two commits were pushed to GitHub main on 22 December 2026:
 - d47dacc75ba6f598ae7d9dc46d8debc9613f28ea — fixes the status API when the audit database has no run history.
 - 83c44274828e88ffbc44ea6b9aed7e0124d65531 — displays an explicit ERROR state in the per-agent worklog.
+- 0d437427a2defa46e3a7d862c50bcf27b49fbbd3 — distinguishes an agent runtime exception from a completed check and records completed/warning/error agent counts.
 
 These commits were not present in the last verified Cloudflare deployment record (Worker version 28). Do not describe them as live until a new deployment is confirmed.
 
