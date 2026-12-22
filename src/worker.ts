@@ -214,11 +214,15 @@ export default{
   if(u.pathname==="/api/office/ai/status"&&request.method==="GET")return Response.json({ok:true,...getAIProviderStatus(env)},{headers:{"Cache-Control":"no-store"}});
   if(u.pathname==="/api/office/ai/run"&&request.method==="POST"){
    const expected=typeof env.AI_OFFICE_ADMIN_TOKEN==="string"?env.AI_OFFICE_ADMIN_TOKEN:"";
-   const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+   const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
    if(!expected)return Response.json({ok:false,error:"AI Office admin token belum dikonfigurasi."},{status:503,headers:{"Cache-Control":"no-store"}});
    if(!secureTokenEqual(expected,supplied))return Response.json({ok:false,error:"Unauthorized."},{status:401,headers:{"Cache-Control":"no-store"}});
    let body:any={};try{body=await request.json();}catch{return Response.json({ok:false,error:"Body JSON tidak valid."},{status:400});}
    if(typeof body.agentKey!=="string")return Response.json({ok:false,error:"agentKey wajib diisi."},{status:400});
+   const dayCount=await env.DB.prepare("SELECT COUNT(*) AS total FROM ai_provider_runs WHERE started_at>=datetime('now','start of day')").first<any>();
+   if(Number(dayCount?.total||0)>=24)return Response.json({ok:false,error:"Batas eksekusi AI harian tercapai (24 run UTC)."},{status:429,headers:{"Cache-Control":"no-store"}});
+   const recentAgent=await env.DB.prepare("SELECT started_at FROM ai_provider_runs WHERE agent_key=? ORDER BY started_at DESC LIMIT 1").bind(body.agentKey).first<any>();
+   if(recentAgent&&Date.now()-Date.parse(recentAgent.started_at)<120000)return Response.json({ok:false,error:"Agent ini baru saja dijalankan. Coba kembali setelah 2 menit."},{status:429,headers:{"Cache-Control":"no-store"}});
    try{return Response.json({ok:true,...await runAiAgent(env,body.agentKey)},{headers:{"Cache-Control":"no-store"}});}
    catch(error){const code=error instanceof Error?error.message:"ai_run_failed";return Response.json({ok:false,error:code==="no_completed_audit"?"Belum ada audit selesai untuk dianalisis.":code==="no_ai_provider_configured"?"Belum ada provider AI yang dikonfigurasi.":"Eksekusi AI gagal. Periksa konfigurasi provider dan log operasional."},{status:code==="unknown_agent"?404:502,headers:{"Cache-Control":"no-store"}});}
   }
