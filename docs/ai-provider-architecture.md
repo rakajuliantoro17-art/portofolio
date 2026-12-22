@@ -5,7 +5,8 @@
 - Primary provider: Google Gemini.
 - Claude dan OpenAI: adapter tersedia, belum aktif secara default.
 - Fallback antarmodel: nonaktif kecuali `AI_FALLBACK_ENABLED=true`.
-- Default model: `gemini-3.8-flash`; dapat diganti melalui secret/config `GEMINI_MODEL`.
+- Default model: `gemini-3.8-flash`; dapat diganti melalui konfigurasi `GEMINI_MODEL`.
+- Gemini menggunakan Interactions API dengan `store: false` agar setiap permintaan bersifat stateless.
 - Semua panggilan dilakukan dari Cloudflare Worker. Tidak ada API key di browser, HTML, source map, atau Git.
 - Tidak ada panggilan LLM otomatis pada Cron. Eksekusi AI dilakukan manual melalui endpoint terproteksi sampai batas biaya dan kontrol akses ditetapkan.
 
@@ -48,5 +49,7 @@ Model dapat berubah; verifikasi ketersediaan dan billing pada akun penyedia sebe
 7. Jangan aktifkan fallback atau cron LLM sebelum ada budget cap, rate limit, dan autentikasi admin.
 
 ## Batasan
+
+Batas eksekusi awal: maksimal 24 run per hari UTC dan cooldown 2 menit per agent. Batas ini merupakan guardrail aplikasi, bukan jaminan batas biaya dari penyedia.
 
 Integrasi ini menghasilkan ringkasan/rekomendasi berbasis konteks audit publik. Ia tidak memberi izin kepada model untuk menulis ke PINTUKU, mengubah data sekolah, mengirim komunikasi, atau mengambil keputusan perusahaan/sekolah. Semua tindakan berdampak tetap memerlukan persetujuan manusia.
