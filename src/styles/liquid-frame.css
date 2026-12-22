@@ -1,0 +1,63 @@
+/* Latar berwarna dan bingkai liquid. Selektor diawali "html" agar menang atas gaya dasar di layout. */
+@property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
+
+html body{background:
+  radial-gradient(60rem 42rem at 0% 0%,rgba(0,214,255,.24),transparent 62%),
+  radial-gradient(58rem 46rem at 100% 24%,rgba(158,92,255,.28),transparent 62%),
+  radial-gradient(62rem 48rem at 8% 62%,rgba(52,98,255,.26),transparent 62%),
+  radial-gradient(54rem 40rem at 96% 92%,rgba(255,86,178,.18),transparent 62%),
+  linear-gradient(180deg,#081226,#12103a 34%,#071d33 68%,#170f36)}
+html[data-theme="light"] body{background:
+  radial-gradient(60rem 42rem at 0% 0%,rgba(0,190,230,.34),transparent 62%),
+  radial-gradient(58rem 46rem at 100% 24%,rgba(150,100,255,.30),transparent 62%),
+  radial-gradient(62rem 48rem at 8% 62%,rgba(70,130,255,.28),transparent 62%),
+  radial-gradient(54rem 40rem at 96% 92%,rgba(255,110,190,.24),transparent 62%),
+  linear-gradient(180deg,#e2f4fb,#ebe5ff 34%,#dfeeff 68%,#f6e6f8)}
+html .liquid-bg i{opacity:.36}
+html[data-theme="light"] .liquid-bg i{opacity:.3}
+
+/* cincin kaca bergradasi di setiap kartu */
+html :is(.card,.stat,.feature,.contact,.topbar,.bottom-dock)::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--spin),rgba(112,239,255,.95),rgba(127,157,255,.25) 18%,rgba(193,154,255,.9) 38%,rgba(255,255,255,.12) 55%,rgba(255,130,200,.75) 70%,rgba(127,157,255,.2) 85%,rgba(112,239,255,.95));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  animation:spin-frame 9s linear infinite}
+html[data-theme="light"] :is(.card,.stat,.feature,.contact,.topbar,.bottom-dock)::before{
+  background:conic-gradient(from var(--spin),#00b7d8,rgba(255,255,255,.9) 18%,#8d63e8 38%,rgba(255,255,255,.95) 55%,#e569b4 70%,rgba(255,255,255,.9) 85%,#00b7d8)}
+@keyframes spin-frame{to{--spin:360deg}}
+
+/* isi kartu berwarna, bukan bidang polos */
+html :is(.card,.stat,.feature,.contact).glass{
+  background:
+    radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--tint,#35d9ff) 22%,transparent),transparent 55%),
+    radial-gradient(110% 100% at 100% 100%,color-mix(in srgb,var(--tint2,#a77bff) 22%,transparent),transparent 58%),
+    var(--panel);
+  box-shadow:0 22px 60px rgba(12,10,60,.28),0 0 34px color-mix(in srgb,var(--tint,#35d9ff) 16%,transparent),inset 0 1px 0 var(--rim),inset 0 0 30px var(--rim-soft)}
+html[data-theme="light"] :is(.card,.stat,.feature,.contact).glass{
+  box-shadow:0 20px 50px rgba(70,70,160,.16),inset 0 1px 0 #fff,inset 0 0 30px rgba(255,255,255,.55)}
+html .grid>.glass:nth-child(3n+2){--tint:#a77bff;--tint2:#ff77c2}
+html .grid>.glass:nth-child(3n){--tint:#5f86ff;--tint2:#35e0c8}
+html .project-cover{background:radial-gradient(circle at 75% 22%,color-mix(in srgb,var(--violet) 55%,transparent),transparent 45%),radial-gradient(circle at 15% 90%,color-mix(in srgb,var(--cyan) 45%,transparent),transparent 50%),color-mix(in srgb,var(--blue) 18%,transparent)}
+html .project-cover::before{border-radius:42% 58% 63% 37%/45% 40% 60% 55%;background:color-mix(in srgb,var(--cyan) 14%,transparent);animation:morph-shape 9s ease-in-out infinite alternate}
+@keyframes morph-shape{to{border-radius:60% 40% 38% 62%/55% 62% 38% 45%;rotate:50deg}}
+
+/* gumpalan cairan di belakang tiap bagian beranda */
+html main>section[id]:not(#home){position:relative;isolation:isolate}
+html main>section[id]:not(#home)::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;width:min(420px,70%);aspect-ratio:1;top:6%;right:-4%;
+  background:linear-gradient(135deg,var(--cyan),var(--blue) 50%,var(--violet));opacity:.26;filter:blur(34px);
+  border-radius:42% 58% 63% 37%/45% 40% 60% 55%;animation:morph-shape 12s ease-in-out infinite alternate}
+html main>section[id]:nth-of-type(odd):not(#home)::before{right:auto;left:-4%;top:38%;background:linear-gradient(135deg,var(--violet),#ff77c2)}
+html .timeline{border-left:3px solid transparent;border-image:linear-gradient(var(--cyan),var(--violet),#ff77c2) 1}
+
+@media(max-width:760px){
+  html :is(.card,.stat,.feature,.contact)::before{animation:none}
+  html main>section[id]:not(#home)::before{animation:none;filter:blur(26px)}
+}
+@media(prefers-reduced-motion:reduce){html *::before{animation:none!important}}
+
+/* kontras teks di atas latar berwarna */
+html:root{--muted:#c3cee6}
+html:root[data-theme="light"]{--muted:#3d4a68}
+@media(max-width:760px){html main>section[id]:not(#home)::before{opacity:.18}}
