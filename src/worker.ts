@@ -1,3 +1,4 @@
+import { generateAgentBrief, getAIProviderStatus } from "./lib/ai-provider";
 type Env = any;
 type Severity = "critical" | "high" | "medium" | "low" | "info";
 type Finding = { severity: Severity; category: string; title: string; description: string; evidence?: string; recommendation: string; sourcePath?: string; lineNumber?: number; agentKey?: string };
@@ -156,6 +157,37 @@ async function runAudit(env:Env,source:"cron"|"manual"){
   await env.DB.batch(batch);return{runId,summary};
  }catch(e){await env.DB.prepare("UPDATE audit_runs SET finished_at=?,status='failed',summary_json=? WHERE id=?").bind(now(),JSON.stringify({error:"Audit runner gagal. Periksa ketersediaan GitHub/portal dan ulangi."}),runId).run();throw e;}
 }
+async function runAiAgent(env:Env,agentKey:string){
+ const definition=AGENT_DEFS.find(x=>x[0]===agentKey);
+ if(!definition)throw new Error("unknown_agent");
+ const started=Date.now(),startedAt=now(),id=uid();
+ const latest=await env.DB.prepare("SELECT id,status FROM audit_runs WHERE status IN ('completed','warning') ORDER BY started_at DESC LIMIT 1").first<any>();
+ if(!latest)throw new Error("no_completed_audit");
+ const [agent,findings,kpis]=await Promise.all([
+  env.DB.prepare("SELECT agent_name,state,score,summary FROM audit_agents WHERE run_id=? AND agent_key=? LIMIT 1").bind(latest.id,agentKey).first<any>(),
+  env.DB.prepare("SELECT severity,title,description,recommendation FROM audit_findings WHERE run_id=? AND agent_key=? ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END LIMIT 8").bind(latest.id,agentKey).all(),
+  env.DB.prepare("SELECT module_key,status,metrics_json,note FROM kpi_snapshots WHERE captured_at IN (SELECT MAX(captured_at) FROM kpi_snapshots GROUP BY module_key) ORDER BY module_key").all()
+ ]);
+ const context={auditStatus:latest.status,agent:agent||null,findings:findings.results,kpis:kpis.results.map((x:any)=>({module:x.module_key,status:x.status,metrics:x.metrics_json?JSON.parse(x.metrics_json):null,note:x.note}))};
+ const system="Anda adalah "+definition[1]+" pada AI Agent Office. Peran organisasi: "+definition[2]+". Analisis hanya konteks terstruktur yang diberikan. Jangan mengarang fakta, angka, atau bukti. Bedakan fakta, indikasi, asumsi, dan rekomendasi. Jangan menyatakan audit heuristik sebagai sertifikasi keamanan. Jangan meminta atau memproses data pribadi. Berikan laporan ringkas dalam bahasa Indonesia dengan bagian: Ringkasan, Bukti, Risiko/Keterbatasan, Rekomendasi, Prioritas tindak lanjut. Tidak boleh melakukan tindakan eksternal.";
+ const prompt="Susun laporan kerja untuk satu siklus audit berdasarkan konteks berikut. Jika data kosong/tidak tersedia, nyatakan secara eksplisit.\n\n"+JSON.stringify(context);
+ let result:any=null,errorCode:string|null=null,status="error";
+ try{
+  result=await generateAgentBrief(env,system,prompt);status="completed";
+  await env.DB.prepare("INSERT INTO ai_provider_runs (id,agent_key,provider,model,status,started_at,finished_at,latency_ms,input_tokens,output_tokens,result_text,error_code) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,agentKey,result.provider,result.model,status,startedAt,now(),Date.now()-started,result.inputTokens,result.outputTokens,result.text,null).run();
+  return{id,agentKey,provider:result.provider,model:result.model,output:result.text,latencyMs:Date.now()-started,inputTokens:result.inputTokens,outputTokens:result.outputTokens};
+ }catch(error){
+  errorCode=error instanceof Error?error.message.slice(0,100):"ai_provider_error";
+  const primary=getAIProviderStatus(env).primary;
+  await env.DB.prepare("INSERT INTO ai_provider_runs (id,agent_key,provider,model,status,started_at,finished_at,latency_ms,error_code) VALUES (?,?,?,?,?,?,?,?,?)").bind(id,agentKey,primary,primary==="gemini"?(env.GEMINI_MODEL||"gemini-3.8-flash"):primary==="claude"?(env.ANTHROPIC_MODEL||"claude-sonnet-5-6"):(env.OPENAI_MODEL||"gpt-6.3-astra"),status,startedAt,now(),Date.now()-started,errorCode).run();
+  throw error;
+ }
+}
+function secureTokenEqual(a:string,b:string){
+ if(a.length!==b.length)return false;
+ let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);
+ return diff===0;
+}
 async function statusResponse(env:Env){
  const [latest,lastSuccessful,regulationRows,regulatoryScan]=await Promise.all([
   env.DB.prepare("SELECT id,started_at,finished_at,status,target_url,repo_commit,summary_json,duration_ms FROM audit_runs ORDER BY started_at DESC LIMIT 1").first<any>(),
@@ -179,6 +211,17 @@ export default{
  async fetch(request:Request,env:Env):Promise<Response>{
   const u=new URL(request.url);
   if(u.pathname==="/api/office/status"&&request.method==="GET")return statusResponse(env);
+  if(u.pathname==="/api/office/ai/status"&&request.method==="GET")return Response.json({ok:true,...getAIProviderStatus(env)},{headers:{"Cache-Control":"no-store"}});
+  if(u.pathname==="/api/office/ai/run"&&request.method==="POST"){
+   const expected=typeof env.AI_OFFICE_ADMIN_TOKEN==="string"?env.AI_OFFICE_ADMIN_TOKEN:"";
+   const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+   if(!expected)return Response.json({ok:false,error:"AI Office admin token belum dikonfigurasi."},{status:503,headers:{"Cache-Control":"no-store"}});
+   if(!secureTokenEqual(expected,supplied))return Response.json({ok:false,error:"Unauthorized."},{status:401,headers:{"Cache-Control":"no-store"}});
+   let body:any={};try{body=await request.json();}catch{return Response.json({ok:false,error:"Body JSON tidak valid."},{status:400});}
+   if(typeof body.agentKey!=="string")return Response.json({ok:false,error:"agentKey wajib diisi."},{status:400});
+   try{return Response.json({ok:true,...await runAiAgent(env,body.agentKey)},{headers:{"Cache-Control":"no-store"}});}
+   catch(error){const code=error instanceof Error?error.message:"ai_run_failed";return Response.json({ok:false,error:code==="no_completed_audit"?"Belum ada audit selesai untuk dianalisis.":code==="no_ai_provider_configured"?"Belum ada provider AI yang dikonfigurasi.":"Eksekusi AI gagal. Periksa konfigurasi provider dan log operasional."},{status:code==="unknown_agent"?404:502,headers:{"Cache-Control":"no-store"}});}
+  }
   if(u.pathname==="/api/office/regulations/scan"&&request.method==="POST"){const recent=await env.DB.prepare("SELECT started_at FROM regulatory_scans ORDER BY started_at DESC LIMIT 1").first<{started_at:string}>();if(recent&&Date.now()-Date.parse(recent.started_at)<15*60*1000)return Response.json({ok:false,error:"Pemindaian manual dibatasi satu kali setiap 15 menit."},{status:429,headers:{"Cache-Control":"no-store"}});try{return Response.json({ok:true,...await scanRegulations(env)},{headers:{"Cache-Control":"no-store"}});}catch{return Response.json({ok:false,error:"Pemindaian regulasi gagal."},{status:502,headers:{"Cache-Control":"no-store"}});}}
   if(u.pathname==="/api/office/run"&&request.method==="POST"){
    const recent=await env.DB.prepare("SELECT started_at FROM audit_runs ORDER BY started_at DESC LIMIT 1").first<{started_at:string}>();
