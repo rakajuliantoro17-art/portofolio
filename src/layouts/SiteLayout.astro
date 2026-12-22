@@ -119,11 +119,70 @@ const nav = [
     @media(prefers-reduced-transparency:reduce){.glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg2)}.liquid-bg{display:none}}
     @media(prefers-reduced-motion:reduce){.io{opacity:1;translate:none}}
   
+
+    /* ===== Glassmorphism system · iOS-inspired ===== */
+    html body{
+      background-color:#07101f;
+      background-image:
+        linear-gradient(135deg,rgba(5,10,24,.76),rgba(12,18,42,.55) 48%,rgba(8,12,28,.78)),
+        url("/36d.jpg"),
+        radial-gradient(ellipse at 12% 10%,rgba(67,218,255,.24),transparent 42%),
+        radial-gradient(ellipse at 88% 85%,rgba(160,104,255,.22),transparent 44%);
+      background-position:center,center,center,center;
+      background-size:cover,cover,cover,cover;
+      background-attachment:fixed;
+      background-repeat:no-repeat;
+    }
+    html[data-theme="light"] body{
+      background-image:
+        linear-gradient(135deg,rgba(225,239,255,.76),rgba(239,231,255,.62) 52%,rgba(226,245,250,.76)),
+        url("/36d.jpg"),
+        radial-gradient(ellipse at 12% 10%,rgba(67,218,255,.2),transparent 42%),
+        radial-gradient(ellipse at 88% 85%,rgba(160,104,255,.16),transparent 44%);
+      background-position:center,center,center,center;
+      background-size:cover,cover,cover,cover;
+      background-attachment:fixed;
+      background-repeat:no-repeat;
+    }
+    html .glass{
+      background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.045) 52%,rgba(255,255,255,.075));
+      border:1px solid rgba(255,255,255,.2);
+      box-shadow:0 18px 55px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06);
+      backdrop-filter:blur(30px) saturate(185%);
+      -webkit-backdrop-filter:blur(30px) saturate(185%);
+    }
+    html[data-theme="light"] .glass{
+      background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.28) 52%,rgba(255,255,255,.42));
+      border-color:rgba(255,255,255,.64);
+      box-shadow:0 18px 55px rgba(54,75,120,.13),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.35);
+    }
+    /* Cross-document morph; the arrival sparkle is driven by the shared overlay. */
+    @view-transition{navigation:auto}
+    ::view-transition-old(root){animation:portfolio-page-out .34s cubic-bezier(.4,0,.2,1) both}
+    ::view-transition-new(root){animation:portfolio-page-in .72s cubic-bezier(.2,.85,.2,1) both}
+    @keyframes portfolio-page-out{to{opacity:.25;filter:blur(12px);transform:scale(.985)}}
+    @keyframes portfolio-page-in{from{opacity:.35;filter:blur(16px);transform:scale(1.025)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+    .page-glitter{position:fixed;inset:0;z-index:999;pointer-events:none;opacity:0;overflow:hidden;
+      background-image:
+        radial-gradient(circle,rgba(255,255,255,.98) 0 1px,transparent 2px),
+        radial-gradient(circle,rgba(117,236,255,.95) 0 1.2px,transparent 2.4px),
+        radial-gradient(circle,rgba(211,178,255,.95) 0 1px,transparent 2px),
+        radial-gradient(circle,rgba(255,255,255,.8) 0 .8px,transparent 1.8px);
+      background-size:137px 151px,191px 173px,229px 211px,97px 113px;
+      background-position:8px 15px,44px 73px,91px 28px,18px 89px;
+      filter:drop-shadow(0 0 5px rgba(125,225,255,.55));
+    }
+    .page-glitter.is-active{animation:portfolio-glitter .9s ease-out both}
+    @keyframes portfolio-glitter{0%{opacity:0;transform:scale(.94);background-position:8px 15px,44px 73px,91px 28px,18px 89px}22%{opacity:.9}100%{opacity:0;transform:scale(1.04);background-position:8px -65px,44px -42px,91px -88px,18px -36px}}
+    @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}.page-glitter{display:none!important}}
+    @media(prefers-reduced-transparency:reduce){html .glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg2)}}
+
     .office-mode{overflow:hidden}.office-mode .topbar,.office-mode .bottom-dock,.office-mode>footer.wrap.footer{display:none!important}.office-mode #main{height:100dvh;min-height:0;overflow:hidden}.office-mode #main>.office{height:100dvh}
 </style>
 </head>
-<body class={active === "office" ? "office-mode" : ""}>
+<body class={active === "office" ? "office-mode" : active === "home" ? "home-mode" : ""}>
   <div class="liquid-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="page-glitter" id="pageGlitter" aria-hidden="true"></div>
   <a class="skip" href="#main">Lewati ke konten</a>
   <header class="topbar glass">
     <a class="brand" href="/" aria-label="Raka Aditya Juliantoro — Beranda">RA<b>.</b></a>
@@ -131,7 +190,7 @@ const nav = [
       {nav.map(item => <a href={item.href} aria-current={active === item.key ? "page" : undefined}>{item.label}</a>)}
     </nav>
     <div class="navtools">
-      <button class="icon-btn" id="themeToggle" type="button" aria-label="Ganti tema" title="Tema"><span id="themeIcon">◐</span></button>
+      <button class="icon-btn" id={active === "home" ? "legacyThemeToggle" : "themeToggle"} type="button" aria-label="Ganti tema" title="Tema"><span id={active === "home" ? "legacyThemeIcon" : "themeIcon"}>◐</span></button>
       <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Buka navigasi">☰</button>
     </div>
   </header>
@@ -160,6 +219,15 @@ const nav = [
         if (toggle) toggle.setAttribute("aria-label", "Tema " + (mode === "system" ? "mengikuti sistem" : mode === "light" ? "terang" : "gelap") + ". Klik untuk mengganti.");
       };
       apply();
+      const glitter = document.getElementById("pageGlitter");
+      const sparkle = () => {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches || !glitter) return;
+        glitter.classList.remove("is-active");
+        void glitter.offsetWidth;
+        glitter.classList.add("is-active");
+      };
+      window.addEventListener("pageshow", sparkle, { once: true });
+      window.addEventListener("portfolio:transition", sparkle);
       toggle?.addEventListener("click", () => { mode = mode === "system" ? "light" : mode === "light" ? "dark" : "system"; save(mode === "system" ? null : mode); apply(); });
       system.addEventListener?.("change", () => { if (mode === "system") apply(); });
       menu?.addEventListener("click", () => { const open = nav?.classList.toggle("is-open") ?? false; menu.setAttribute("aria-expanded", String(open)); menu.textContent = open ? "×" : "☰"; });

@@ -1,30 +1,30 @@
 export const profile = {
   name: "Raka Aditya Juliantoro",
   shortName: "RA",
-  headline: "Pendidik • Digital Skills Trainer • Creative Technology",
+  headline: "Guru • Trainer Digital Skills • Pengembang solusi digital",
   tagline: "Belajar. Berkarya. Berdampak.",
   location: "Mojokerto, Jawa Timur, Indonesia",
   introduction:
-    "Saya adalah pendidik yang tertarik pada pertemuan antara matematika, teknologi digital, kreativitas, dan pemecahan masalah nyata di lingkungan pendidikan.",
+    "Saya mengajar matematika di SMAN 1 Sooko dan mengeksplorasi pemanfaatan teknologi digital untuk pembelajaran serta layanan sekolah.",
   biography: [
-    "Sebagai alumni SMAN 1 Sooko yang kembali mengabdi di almamater sebagai guru, saya melihat sekolah bukan hanya ruang belajar, tetapi juga ruang untuk bertumbuh, bereksperimen, dan membangun solusi.",
-    "Ketertarikan saya mencakup pembelajaran matematika, literasi digital, kecerdasan buatan generatif, desain visual, fotografi, serta pengembangan sistem digital yang membantu pekerjaan dan layanan sekolah.",
-    "Dalam setiap proses, saya berupaya menghubungkan gagasan dengan kebutuhan nyata: memahami masalah, menguji alternatif, membuat prototipe, mengevaluasi hasil, lalu memperbaikinya."
+    "Saya merupakan alumni SMAN 1 Sooko dan kini kembali mengajar di sekolah tersebut. Pengalaman sebagai alumni dan guru membuat saya memahami lingkungan sekolah dari dua sudut pandang.",
+    "Di luar pembelajaran matematika, saya mempelajari literasi digital, AI generatif, desain visual, fotografi, dan pengembangan aplikasi untuk mendukung pekerjaan sekolah.",
+    "Saya memulai pekerjaan dengan mengenali kebutuhan, menyusun alternatif, membuat atau menguji solusi, lalu memperbaikinya berdasarkan hasil."
   ],
   roles: [
     "Guru di SMAN 1 Sooko",
-    "Trainer Digital Class — program Digital Skills ITS–UNICEF",
-    "Pengembang dan penggerak eksplorasi solusi digital pendidikan"
+    "Trainer Digital Class pada program Digital Skills ITS–UNICEF di SMAN 1 Sooko",
+    "Mengembangkan aplikasi dan sistem digital untuk kebutuhan pendidikan"
   ],
   principles: [
-    { title: "Berangkat dari masalah", text: "Memahami kebutuhan dan akar persoalan sebelum menentukan solusi." },
-    { title: "Belajar dengan praktik", text: "Menguji ide melalui eksperimen, prototipe, dan refleksi." },
-    { title: "Teknologi yang berdampak", text: "Menggunakan teknologi untuk memperkuat manusia, proses, dan layanan." }
+    { title: "Berangkat dari masalah", text: "Kenali kebutuhan dan penyebab masalah sebelum memilih solusi." },
+    { title: "Belajar dengan praktik", text: "Uji ide melalui praktik, prototipe, dan evaluasi." },
+    { title: "Teknologi yang berdampak", text: "Pilih teknologi yang membantu pekerjaan dan layanan." }
   ],
   focus: [
     "Matematika dan pembelajaran",
     "Literasi digital dan AI generatif",
-    "Prompt design dan kreativitas digital",
+    "Perancangan prompt dan kreativitas digital",
     "Desain visual dan fotografi",
     "Sistem informasi dan inovasi sekolah"
   ],

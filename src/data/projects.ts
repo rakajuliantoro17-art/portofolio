@@ -14,8 +14,8 @@ export const projects: Project[] = [
     title: "PINTUKU",
     category: "Ekosistem Digital Sekolah",
     status: "Pengembangan",
-    summary: "Gagasan portal terpadu untuk menyatukan layanan, informasi, dan data sekolah.",
-    details: "Dikembangkan sebagai ruang integrasi modul layanan sekolah. Dokumentasi fitur, alur, dan hasil implementasi akan ditambahkan secara bertahap.",
+    summary: "Portal sekolah untuk menghubungkan layanan, informasi, dan data dalam satu tempat.",
+    details: "Pengembangan dilakukan per modul. Rincian fitur dan status implementasi mengikuti perkembangan yang sudah tersedia di repositori.",
     cover: "/images/projects/pintuku-cover.webp",
     tags: ["Portal sekolah", "Integrasi", "Layanan digital"],
     links: [{ label: "Repositori", url: "https://github.com/rakajuliantoro17-art/Kelulusan" }]
@@ -44,8 +44,8 @@ export const projects: Project[] = [
     title: "Eksplorasi AI, Desain & Fotografi",
     category: "Kreativitas Digital",
     status: "Berjalan",
-    summary: "Eksperimen pemanfaatan AI generatif dan media visual untuk mendukung pembelajaran serta komunikasi.",
-    details: "Kumpulan karya, prompt, proses kreatif, dan dokumentasi akan ditambahkan ke galeri.",
+    summary: "Eksperimen AI generatif, desain visual, dan fotografi untuk kebutuhan pembelajaran dan komunikasi.",
+    details: "Contoh karya dan proses pengerjaan ditampilkan pada galeri ketika materi siap dipublikasikan.",
     cover: "/images/projects/creative-cover.webp",
     tags: ["Generative AI", "Prompt design", "Visual"],
     links: []

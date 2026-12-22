@@ -52,7 +52,7 @@ const content = details[slug] ?? { intro: project.summary, sections: [["Ringkasa
 ---
 <SiteLayout title={project.title+" — Raka Aditya Juliantoro"} description={project.summary} active="projects">
   <section class="wrap page-hero">
-    <div class="eyebrow">Project dossier / {project.category}</div>
+    <div class="eyebrow">RINGKASAN PROYEK / {project.category}</div>
     <h1><span class="gradient">{project.title}</span></h1>
     <p>{content.intro}</p>
     <div class="actions"><a class="btn" href="/#proyek">← Kembali ke semua proyek</a>{content.links.map(link=><a class="btn primary" href={link.url} target={link.url.startsWith("http") ? "_blank" : undefined} rel={link.url.startsWith("http") ? "noreferrer" : undefined}>{link.label} ↗</a>)}</div>
@@ -60,13 +60,13 @@ const content = details[slug] ?? { intro: project.summary, sections: [["Ringkasa
   <section class="wrap wrap-section" style="padding-top:20px">
     <div class="grid three">
       <div class="stat glass"><strong>01</strong><span>Kategori · {project.category}</span></div>
-      <div class="stat glass"><strong>02</strong><span>Status dokumentasi · {project.status}</span></div>
+      <div class="stat glass"><strong>02</strong><span>Status · {project.status}</span></div>
       <div class="stat glass"><strong>03</strong><span>Fokus · {project.tags.join(" · ")}</span></div>
     </div>
     <div class="detail-content">
       <h2>Gambaran proyek</h2><p>{project.details}</p>
       {content.sections.map((section,index)=><article class="card glass"><div class="number">0{index+1}</div><h3>{section[0]}</h3><p>{section[1]}</p></article>)}
-      <article class="card glass"><h3>Catatan transparansi</h3><p>Halaman ini mendokumentasikan tujuan dan pendekatan pengembangan. Capaian, metrik dampak, dan status implementasi rinci hanya akan ditambahkan setelah tersedia bukti yang dapat diverifikasi.</p></article>
+      <article class="card glass"><h3>Catatan proyek</h3><p>Halaman ini berisi ringkasan tujuan dan ruang lingkup. Status serta hasil pengembangan diperbarui mengikuti informasi yang tersedia pada proyek.</p></article>
     </div>
   </section>
 </SiteLayout>
