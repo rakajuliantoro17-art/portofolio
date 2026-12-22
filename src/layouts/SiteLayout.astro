@@ -122,7 +122,7 @@ const nav = [
     .office-mode{overflow:hidden}.office-mode .topbar,.office-mode .bottom-dock,.office-mode>footer.wrap.footer{display:none!important}.office-mode #main{height:100dvh;min-height:0;overflow:hidden}.office-mode #main>.office{height:100dvh}
 </style>
 </head>
-<body class={active === "office" ? "office-mode" : ""}>
+<body class={active === "office" ? "office-mode" : active === "home" ? "home-mode" : ""}>
   <div class="liquid-bg" aria-hidden="true"><i></i><i></i><i></i></div>
   <a class="skip" href="#main">Lewati ke konten</a>
   <header class="topbar glass">
