@@ -27,6 +27,7 @@ const hierarchy = [
 <main class="office">
 <aside class="office-sidebar" aria-label="Navigasi dashboard AI Office">
   <a class="sidebar-brand" href="#dashboard-home"><span class="brand-mark">AO</span><span><b>AI OFFICE</b><small>OPERATIONS CENTER</small></span></a>
+  <a class="sidebar-home" href="/" title="Kembali ke portofolio" aria-label="Kembali ke portofolio"><span aria-hidden="true">←</span><b>Portofolio</b></a>
   <div class="sidebar-caption">WORKSPACE</div>
   <nav class="office-nav" aria-label="Menu utama">
     <button class="nav-item active" type="button" data-view="overview" aria-label="Ikhtisar" title="Ikhtisar"><span>◫</span><b>Ikhtisar</b></button>
@@ -81,7 +82,7 @@ const hierarchy = [
 </div></aside>
 <script is:inline>
 (()=>{const el=document.getElementById("office-float");if(!el)return;const KEY="office-float-mode";let m;try{m=localStorage.getItem(KEY)}catch(e){}
-if(!["min","float","full"].includes(m))m=matchMedia("(max-width:899px)").matches?"min":"float";if(m==="full")m="float";
+if(!["min","float","full"].includes(m))m="min";if(m==="full")m="float";
 const set=v=>{el.dataset.mode=v;try{localStorage.setItem(KEY,v)}catch(e){}el.querySelectorAll("[data-of]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.of===v)))};set(m);
 el.querySelectorAll("[data-of]").forEach(b=>b.addEventListener("click",()=>set(b.dataset.of)));
 if("IntersectionObserver"in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const rs=document.querySelectorAll(".office .section-title,.office .mgmt,.office .intel .panel,.office .regulations .panel,.office .findings .panel,.office .reg-summary article");rs.forEach(x=>x.classList.add("rv"));const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("rv-in");io.unobserve(x.target)}}),{threshold:.08});rs.forEach(x=>io.observe(x))}
@@ -168,6 +169,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
 .office .agent-card{position:relative}.agent-ring{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:800 13px Manrope,sans-serif;color:var(--text);background:radial-gradient(closest-side,var(--bg2) 72%,transparent 75% 100%),conic-gradient(var(--tone,#8297ad) calc(var(--s,0)*1%),rgba(130,151,173,.28) 0)}.agent-ring~strong{margin-top:16px}.agent-ring{top:12px;right:12px;width:44px;height:44px}.agent-ring.none{color:var(--muted);font-weight:600}
 
 /* Adaptive workspace shell overrides */
+.sidebar-home{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-bottom:14px;border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none;font:700 11px Manrope}
+.sidebar-home:hover,.sidebar-home:focus-visible{border-color:var(--cyan)}
+.office.sidebar-collapsed .sidebar-home b{display:none}
+@media(max-width:900px){.sidebar-home b{display:none}}
 .office{width:100%;height:100dvh;min-height:620px;margin:0;padding:0;display:grid;grid-template-columns:258px minmax(0,1fr);overflow:hidden}
 .office.sidebar-collapsed{grid-template-columns:78px minmax(0,1fr)}
 .office-sidebar{height:100dvh;min-height:0;position:relative;z-index:20;display:flex;flex-direction:column;padding:25px 16px 18px;background:color-mix(in srgb,var(--panel) 96%,#101d35 4%);border-right:1px solid var(--line);box-shadow:12px 0 36px rgba(0,0,0,.08)}
