@@ -26,6 +26,9 @@ Latest successful audit row in D1 at 22 December 2026 00:00:13 UTC (07.00 WIB):
 
 The score is a rule-based heuristic and is not a security certification, penetration test, or proof that the application is secure. The database also contains failed historical runs and earlier findings; always show the timestamp and status with any result presented.
 
+## Public KPI and proactive insight evidence
+At the latest recorded capture (22 December 2026 00:00:13 UTC), three of four public KPI modules returned data: Akademik visits, Kesiswaan visits, and aggregate Kesiswaan dashboard. Sarpras public summary returned HTTP 403 and is shown as unavailable. Only one snapshot per module exists in the current database and the agent_insights table contains zero generated insights. Trend/change insights require at least two successful snapshots and are emitted only when deterministic rules detect a change or follow-up signal. Therefore, the insight panel's current example is explicitly a simulation, not a live finding. The next scheduled capture is needed to validate the proactive insight pipeline; do not present a simulated example as an actual insight.
+
 ## Regulatory monitoring evidence
 The latest recorded scan at 22 December 2026 00:00:13 UTC was partial:
 - 5 configured source targets.
