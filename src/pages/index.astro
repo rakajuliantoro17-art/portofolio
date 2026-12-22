@@ -184,6 +184,7 @@ const views = [
       const render = id => {
         const found = meta.find(item => item[0] === id);
         if (!found || id === active) return;
+        window.dispatchEvent(new Event("portfolio:transition"));
         const apply = () => {
           panels.forEach(panel => {
             const visible = panel.dataset.panel === id;
