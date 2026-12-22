@@ -35,7 +35,9 @@ function apiError(provider: AIProvider, status: number): Error {
 
 function extractText(provider: AIProvider, data: any): string {
   if (provider === "gemini") {
-    return (data?.candidates?.[0]?.content?.parts || [])
+    if (typeof data?.output_text === "string") return data.output_text.trim();
+    const steps = data?.steps || [];
+    return steps.flatMap((step: any) => step?.content?.parts || step?.content || [])
       .map((part: any) => typeof part?.text === "string" ? part.text : "")
       .filter(Boolean).join("\n").trim();
   }
@@ -78,11 +80,11 @@ async function callProvider(env: ProviderEnv, provider: AIProvider, system: stri
 
   if (provider === "gemini") {
     if (!env.GEMINI_API_KEY) throw new Error("gemini_not_configured");
-    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+    const url = "https://generativelanguage.googleapis.com/v1beta/interactions";
     data = await postJson(url, { "x-goog-api-key": env.GEMINI_API_KEY }, {
-      systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 900 },
+      model,
+      input: system + "\n\n" + prompt,
+      store: false,
     });
   } else if (provider === "claude") {
     if (!env.ANTHROPIC_API_KEY) throw new Error("claude_not_configured");
