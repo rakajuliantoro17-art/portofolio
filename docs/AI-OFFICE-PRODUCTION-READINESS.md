@@ -10,7 +10,10 @@ Production URL: https://raka-portfolio.rakajuliantoro17.workers.dev/ai-office
 - Runtime: Cloudflare Workers with static assets.
 - Persistence: D1 database raka-portfolio-agent-office.
 - Cron Trigger: 0 0,5,9 * * * UTC = 07.00, 12.00, 16.00 WIB.
-- Last verified Cloudflare deployment: Worker version 28, 100% traffic, created 22 December 2026 at 02:10:58 UTC.
+- Latest verified Cloudflare deployment: Worker version 32 (`9f4a55b1-2211-4acd-988d-0220246ca6cd`), 100% traffic, created 22 December 2026 at 02:30:22 UTC.
+- Cloudflare Workers Builds is connected to GitHub repository `rakajuliantoro17-art/portofolio`, production branch `main`; trigger `raka-portfolio-main-production`; build `npm run build`; deploy `npx wrangler deploy`; root `/`.
+- Latest verified manual build `ffe1de41-cdce-411a-8501-623c950d8fc5` completed successfully at 02:30:25 UTC; Astro built 8 static pages including `/ai-office`; Wrangler deployed version 32 with 100% traffic.
+- Build trigger excludes `*.md` changes from automatic deployment. Runtime code changes under `src/` do trigger production builds. Build caching disabled because no lockfile is committed.
 - Direct dashboard URL is not linked from public biography/navigation and page metadata is noindex/nofollow/noarchive. This is obscurity, not access control.
 
 ## Latest auditable evidence
@@ -49,8 +52,16 @@ Do not claim all five sources are reliably monitored. A failed source is not evi
 - No automated email/WhatsApp alerts and no formal approval/task tracker yet.
 - Browser animation is client-side and only animates while the page is open; Cron does not animate the browser scene.
 
-## Code changes awaiting production verification
-Two commits were pushed to GitHub main on 22 December 2026:
+## Code changes now deployed
+The runtime fixes below are included in the successful Worker version 32 build from GitHub main:
+- `0d437427a2defa46e3a7d862c50bcf27b49fbbd3` — distinguishes an agent runtime exception from a completed check and records completed/warning/error agent counts.
+- `83c44274828e88ffbc44ea6b9aed7e0124d65531` — displays an explicit ERROR state in the per-agent worklog.
+- `d47dacc75ba6f598ae7d9dc46d8debc9613f28ea` — fixes the status API when the audit database has no run history.
+
+The two earlier commits are also included in the deployed source tree. Documentation-only commits after the runtime fix are excluded from automatic build paths and do not affect the Worker runtime.
+
+## Remaining verification gap
+
 - d47dacc75ba6f598ae7d9dc46d8debc9613f28ea — fixes the status API when the audit database has no run history.
 - 83c44274828e88ffbc44ea6b9aed7e0124d65531 — displays an explicit ERROR state in the per-agent worklog.
 - 0d437427a2defa46e3a7d862c50bcf27b49fbbd3 — distinguishes an agent runtime exception from a completed check and records completed/warning/error agent counts.
