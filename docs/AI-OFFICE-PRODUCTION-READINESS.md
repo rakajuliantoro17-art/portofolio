@@ -52,7 +52,7 @@ Two commits were pushed to GitHub main on 22 December 2026:
 - 83c44274828e88ffbc44ea6b9aed7e0124d65531 — displays an explicit ERROR state in the per-agent worklog.
 - 0d437427a2defa46e3a7d862c50bcf27b49fbbd3 — distinguishes an agent runtime exception from a completed check and records completed/warning/error agent counts.
 
-These commits were not present in the last verified Cloudflare deployment record (Worker version 28). Do not describe them as live until a new deployment is confirmed.
+These commits were not present in the last verified Cloudflare deployment record (Worker version 28). Cloudflare API also returned 404 for the Worker build configuration and an empty trigger list, so GitHub main is not currently wired to an automatic Cloudflare Workers Builds deployment. Do not describe these commits as live until a new deployment is confirmed.
 
 ## Release gate before presentation
 1. Deploy the current GitHub main revision through Cloudflare Workers Builds or the approved Wrangler workflow.
