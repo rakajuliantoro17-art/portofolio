@@ -131,7 +131,7 @@ const nav = [
       {nav.map(item => <a href={item.href} aria-current={active === item.key ? "page" : undefined}>{item.label}</a>)}
     </nav>
     <div class="navtools">
-      <button class="icon-btn" id="themeToggle" type="button" aria-label="Ganti tema" title="Tema"><span id="themeIcon">◐</span></button>
+      <button class="icon-btn" id={active === "home" ? "legacyThemeToggle" : "themeToggle"} type="button" aria-label="Ganti tema" title="Tema"><span id={active === "home" ? "legacyThemeIcon" : "themeIcon"}>◐</span></button>
       <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Buka navigasi">☰</button>
     </div>
   </header>
