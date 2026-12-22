@@ -157,13 +157,14 @@ async function runAudit(env:Env,source:"cron"|"manual"){
  }catch(e){await env.DB.prepare("UPDATE audit_runs SET finished_at=?,status='failed',summary_json=? WHERE id=?").bind(now(),JSON.stringify({error:"Audit runner gagal. Periksa ketersediaan GitHub/portal dan ulangi."}),runId).run();throw e;}
 }
 async function statusResponse(env:Env){
- const [latest,lastSuccessful]=await Promise.all([
+ const [latest,lastSuccessful,regulationRows,regulatoryScan]=await Promise.all([
   env.DB.prepare("SELECT id,started_at,finished_at,status,target_url,repo_commit,summary_json,duration_ms FROM audit_runs ORDER BY started_at DESC LIMIT 1").first<any>(),
-  env.DB.prepare("SELECT id,started_at,finished_at,status,target_url,repo_commit,summary_json,duration_ms FROM audit_runs WHERE status='completed' ORDER BY started_at DESC LIMIT 1").first<any>()
+  env.DB.prepare("SELECT id,started_at,finished_at,status,target_url,repo_commit,summary_json,duration_ms FROM audit_runs WHERE status='completed' ORDER BY started_at DESC LIMIT 1").first<any>(),
+  env.DB.prepare("SELECT id,source_key,source_label,title,url,source_url,published_at,discovered_at,doc_type,topic,priority,summary,recommended_action,owner_unit,status,fingerprint FROM regulatory_items ORDER BY discovered_at DESC LIMIT 60").all(),
+  env.DB.prepare("SELECT id,started_at,finished_at,status,source_count,results_json FROM regulatory_scans ORDER BY started_at DESC LIMIT 1").first<any>()
  ]);
- if(!latest&&!lastSuccessful)return Response.json({ok:true,latest:null,display:null,agents:[],findings:[],history:[],kpis:[],insights:[],regulations:regulationRows.results,regulatoryScan:regulatoryScan?{...regulatoryScan,results_json:regulatoryScan.results_json?JSON.parse(regulatoryScan.results_json):[]}:null},{headers:{"Cache-Control":"no-store"}});
+ if(!latest&&!lastSuccessful)return Response.json({ok:true,latest:null,lastSuccessful:null,display:null,agents:[],findings:[],history:[],kpis:[],insights:[],regulations:regulationRows.results,regulatoryScan:regulatoryScan?{...regulatoryScan,results_json:regulatoryScan.results_json?JSON.parse(regulatoryScan.results_json):[]}:null},{headers:{"Cache-Control":"no-store"}});
  const display=latest&&(latest.status==="completed"||latest.status==="warning")?latest:(lastSuccessful||latest);
- const [regulationRows,regulatoryScan]=await Promise.all([env.DB.prepare("SELECT id,source_key,source_label,title,url,source_url,published_at,discovered_at,doc_type,topic,priority,summary,recommended_action,owner_unit,status,fingerprint FROM regulatory_items ORDER BY discovered_at DESC LIMIT 60").all(),env.DB.prepare("SELECT id,started_at,finished_at,status,source_count,results_json FROM regulatory_scans ORDER BY started_at DESC LIMIT 1").first<any>()]);
  const [agents,findings,history,kpiRows,insightRows]=await Promise.all([
   env.DB.prepare("SELECT agent_key,agent_name,state,score,findings_count,started_at,finished_at,summary FROM audit_agents WHERE run_id=? ORDER BY rowid").bind(display.id).all(),
   env.DB.prepare("SELECT id,agent_key,severity,category,title,description,evidence,recommendation,source_path,line_number FROM audit_findings WHERE run_id=? ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,created_at DESC LIMIT 100").bind(display.id).all(),
