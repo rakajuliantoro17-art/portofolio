@@ -141,8 +141,16 @@ These roles are organizational personas and scopes, not twelve independent auton
 9. Connect the AI Office dashboard only after all checks pass.
 10. Keep production deployment and `main` merge as separate approval gates.
 
-## 9. Runtime and resource requirements\n\nCloudflare's current example requires `nodejs_compat`, an `AI` binding, and a SQLite-backed Durable Object class. The existing production Worker diagram currently shows only `ASSETS` and D1 `DB` bindings; it does not show an AI binding or Durable Object binding. Therefore OpenCode cannot be enabled by adding only a route or API key. It requires a Wrangler configuration change, a Durable Object migration, and a preview deployment with separate object storage.\n\nCloudflare's harness guide also states that the embedded Workerd profile has no shell, terminal, or ordinary filesystem. The model can use only bundled custom Worker tools or explicitly configured remote MCP tools. If the goal expands to actual code checkout, shell commands, tests, or repository edits, that is a separate execution service and must not be represented as functionality of this Durable Object.\n\n## 10. Current implementation status
+## 9. Runtime and resource requirements
+
+Cloudflare's current example requires `nodejs_compat`, an `AI` binding, and a SQLite-backed Durable Object class. The existing production Worker diagram currently shows only `ASSETS` and D1 `DB` bindings; it does not show an AI binding or Durable Object binding. Therefore OpenCode cannot be enabled by adding only a route or API key. It requires a Wrangler configuration change, a Durable Object migration, and a preview deployment with separate object storage.
+
+Cloudflare's harness guide also states that the embedded Workerd profile has no shell, terminal, or ordinary filesystem. The model can use only bundled custom Worker tools or explicitly configured remote MCP tools. If the goal expands to actual code checkout, shell commands, tests, or repository edits, that is a separate execution service and must not be represented as functionality of this Durable Object.
+
+## 10. Current implementation status
 
 This branch contains the architecture and security decision only. It does not install dependencies, add a Durable Object, create a migration, configure AI Gateway, add secrets, change the Worker, merge code, or deploy production.
 
-The repository currently has an existing `package-lock.json`; dependency changes must update that lockfile in the same change. A connected development machine is required to regenerate it and run the build/type checks. Do not bypass this requirement by changing `package.json` alone. The connected development machine is not currently available through the remote development connector, so no dependency, Wrangler, Durable Object, migration, or runtime code has been changed.
+The repository has an existing `package-lock.json`. Dependency changes must update that lockfile in the same change. A local development machine is **not required** for routine validation: GitHub Actions can run `npm ci`, `npm run check`, `npm run build`, and Wrangler dry-run on a GitHub-hosted runner. Cloudflare Workers Builds can provide PR preview deployments when the repository connection and Preview settings are enabled. These capabilities must be verified before they are treated as active.
+
+The current Cloudflare Worker build configuration is connected to this GitHub repository on `main`, with automatic production builds enabled and Previews disabled. This change therefore adds CI validation only; it does not alter production build settings, enable preview deployments, merge to `main`, or deploy production.
