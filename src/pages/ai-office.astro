@@ -28,6 +28,21 @@ const hierarchy = [
 <header class="hero"><div><div class="eyebrow">● PILOT PROTOTYPE · PUBLIC KPI READ-ONLY</div><h1>AI Agent <span>Office</span></h1><p>12 agen pemeriksa berbasis aturan memindai halaman publik dan source code PINTUKU. Temuan adalah indikator awal yang wajib diverifikasi manusia.</p><div class="tags"><b>READ-ONLY ACCESS</b><b>12 RULE-BASED AGENTS</b><b>3 DAILY RUNS · WIB</b><b>HUMAN REVIEW REQUIRED</b></div></div><div class="score glass"><small>ORCHESTRATOR · SYSTEM ONLINE</small><strong id="health-score">--<i>/100</i></strong><label>HEURISTIC AUDIT SCORE</label><div class="track"><i id="score-bar"></i></div><small>Last scan <b id="last-scan">Belum ada</b></small></div></header>
 <div class="toolbar glass"><div><small>AUDIT TARGET</small><strong>SMAN 1 Sooko · PINTUKU</strong><a href="https://sookosip.vercel.app" target="_blank" rel="noreferrer">sookosip.vercel.app ↗</a></div><div><small>ENGINE STATUS</small><strong id="engine-status">Menghubungkan...</strong></div><button id="run-audit" type="button">▶ Jalankan audit</button></div>
 <div class="schedule-strip glass"><strong>DAILY AGENT SHIFT</strong><span>07:00 · 12:00 · 16:00 WIB</span><span id="office-clock">--:--:-- WIB</span><span id="next-shift">Menghitung jadwal berikutnya...</span></div>
+<section class="agent-work" aria-labelledby="perf-title">
+ <div class="mgmt glass" aria-live="polite">
+  <div><h2 id="perf-title">Ringkasan untuk manajemen</h2><p id="mgmt-verdict">Menunggu hasil pemeriksaan.</p><small id="agent-work-updated">Belum ada pemeriksaan</small></div>
+  <dl>
+   <div><dt>Agen kondisi baik</dt><dd id="mgmt-good">–</dd></div>
+   <div><dt>Perlu perhatian</dt><dd id="mgmt-attn">–</dd></div>
+   <div><dt>Temuan mendesak</dt><dd id="mgmt-urgent">–</dd></div>
+  </dl>
+ </div>
+ <h3 class="agent-grid-title">Kinerja per agen <span>Klik kartu untuk melihat KPI, temuan, dan jobdesk</span></h3>
+ <div id="agent-work-grid" class="agent-work-grid"><p class="empty">Menunggu hasil pemeriksaan.</p></div>
+ <p class="agent-work-note">Pemeriksaan otomatis berbasis aturan atas data publik, bukan penilaian AI independen. Skor baik tidak membuktikan sistem aman; temuan wajib diverifikasi manusia.</p>
+</section>
+<dialog id="agent-dialog" class="agent-dialog" aria-labelledby="agent-dialog-title"><div class="agent-dialog-head"><div><h2 id="agent-dialog-title">Agen</h2><p id="agent-dialog-unit"></p></div><button type="button" id="agent-dialog-close" aria-label="Tutup">✕</button></div><div id="agent-dialog-body"></div></dialog>
+<details class="tech glass"><summary>Tampilan teknis: struktur jabatan, simulasi kantor, dan telemetri</summary><div class="tech-body">
 <div class="section-title"><div><div class="eyebrow">ORGANIZATION / 6 LEVELS</div><h2>Struktur jabatan & garis komando</h2><p>Hierarki kewenangan dari level operasional hingga C-Level. Setiap jabatan memiliki ruang lingkup dan atasan yang jelas.</p></div></div>
 <section class="hierarchy glass">{hierarchy.map((h,i)=><article class="hierarchy-row"><b>{String(i+1).padStart(2,"0")}</b><div><small>{h.level}</small><strong>{h.title}</strong><p>{h.desc}</p></div></article>)}</section>
 <div class="section-title"><div><div class="eyebrow">THE FLOOR / 12 EMPLOYEES</div><h2>Ruang kerja digital</h2><p>Urutan meja mengikuti jenjang dari operator hingga pimpinan; garis atasan ditampilkan pada setiap karyawan.</p></div><small>PIXEL ART · LIVE STATUS</small></div>
@@ -42,11 +57,8 @@ const hierarchy = [
 <section class="dashboard"><div class="panel glass"><div class="eyebrow">SYSTEM TELEMETRY</div><h3>Audit overview</h3><div class="metrics"><div><b id="agent-count">0/12</b><small>Agents completed</small></div><div><b id="finding-count">--</b><small>Total findings</small></div><div><b id="critical-count">0</b><small>Critical issues</small></div><div><b id="duration">--</b><small>Scan duration</small></div></div><div class="bars">{["critical","high","medium","low"].map(k=><div><span>{k}</span><i id={"bar-"+k}></i><b id={"num-"+k}>0</b></div>)}</div></div>
 <div class="panel glass"><div class="eyebrow">LIVE ACTIVITY</div><h3>Activity stream</h3><div id="activity" class="activity"><p>Menunggu siklus audit pertama...</p></div></div>
 <div class="panel glass boundary"><div class="eyebrow">SECURITY BOUNDARY</div><h3>Batas akses & tata kelola.</h3><ul><li>Hanya membaca halaman publik dan source code publik.</li><li>Tidak login ke akun PINTUKU.</li><li>Tidak membaca data siswa, guru, atau transaksi privat.</li><li>Tidak menulis, mengubah, atau deploy ke repository PINTUKU.</li><li>Temuan bukan bukti kerentanan; keputusan perbaikan tetap melalui verifikasi manusia.</li></ul><b>⌑ READ-ONLY GUARANTEE</b></div></section>
-<section class="agent-work">
- <div class="section-title"><div><div class="eyebrow">INDIVIDUAL AGENT WORKLOG · 12 ROLES</div><h2>Analisis dan jobdesk setiap agen</h2><p>Setiap kartu menggabungkan mandat kerja, cakupan pemeriksaan, hasil audit tersimpan, temuan, dan rekomendasi.</p></div><small id="agent-work-updated">MENUNGGU AUDIT</small></div>
- <div id="agent-work-grid" class="agent-work-grid"><article class="panel glass"><p class="empty">Menunggu hasil pemeriksaan masing-masing agen.</p></article></div>
- <p class="agent-work-note">ENGINE MODE · RULE-BASED CHECKS · PUBLIC READ-ONLY DATA · HUMAN VERIFICATION REQUIRED. Ringkasan agen bukan analisis LLM independen dan tidak membuktikan ketiadaan risiko.</p>
-</section>
+
+</div></details>
 <section class="intel"><div class="section-title"><div><div class="eyebrow">PUBLIC KPI INTELLIGENCE · READ ONLY</div><h2>Public KPI pulse & proactive insights</h2><p>Snapshot hanya dari endpoint agregat publik PINTUKU. Data yang tidak tersedia ditampilkan apa adanya.</p></div><small id="kpi-updated">MENUNGGU SNAPSHOT</small></div><div id="kpi-grid" class="kpi-grid"><article class="panel glass"><p class="empty">Menunggu pembacaan KPI publik...</p></article></div><div class="section-title insight-heading"><div><div class="eyebrow">AGENT INSIGHTS</div><h2>Rekomendasi proaktif</h2><p>Rule-based insight dengan bukti, sumber, dan waktu pencatatan.</p></div></div><div id="insights" class="panel glass"><p class="empty">Insight akan muncul setelah snapshot pertama.</p></div></section>
 <section class="regulations"><div class="section-title"><div><div class="eyebrow">REGULATORY INTELLIGENCE · OFFICIAL SOURCES</div><h2>Regulasi pendidikan & tindak lanjut sekolah</h2><p>Pemantauan JDIH Kemendikdasmen, portal peraturan, BBPMP Jawa Timur, Dinas Pendidikan Jawa Timur, dan JDIH Jawa Timur. Setiap temuan masuk antrean telaah manusia.</p></div><div class="reg-head-actions"><small id="reg-updated">MENUNGGU PEMINDAIAN</small><button id="scan-regulations" type="button">↻ Pindai sumber regulasi</button></div></div><div class="reg-summary"><article class="panel glass"><small>PERLU DITELAAH</small><strong id="reg-pending">0</strong></article><article class="panel glass"><small>PRIORITAS TINGGI</small><strong id="reg-high">0</strong></article><article class="panel glass"><small>SUMBER DIPANTAU</small><strong>5</strong></article><article class="panel glass"><small>STATUS TINDAKAN</small><strong>HUMAN REVIEW</strong></article></div><div id="reg-source-status" class="reg-source-status"></div><div id="regulations" class="panel glass"><p class="empty">Menunggu hasil pemindaian regulasi resmi.</p></div><div class="reg-footnote">Status “Perlu telaah” bukan kesimpulan pelanggaran. Agen menyusun sinyal relevansi dan draf langkah awal; manajemen sekolah memeriksa naskah resmi, status berlaku, kewenangan, tenggat, serta bukti implementasi sebelum menetapkan keputusan.</div></section>
 <section class="findings"><div class="section-title"><div><div class="eyebrow">AUDIT INTELLIGENCE / EVIDENCE BASED</div><h2>Temuan & rekomendasi</h2><p>Temuan ditautkan ke agen pemeriksa dan bukti yang tersedia.</p></div></div><div id="findings" class="panel glass"><p class="empty">Hasil audit akan muncul setelah siklus pertama selesai.</p></div></section>
@@ -58,6 +70,24 @@ const hierarchy = [
 @media(max-width:1000px){.reg-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.reg-item{grid-template-columns:75px 1fr}.reg-item aside{grid-column:2;text-align:left}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard{grid-template-columns:1fr 1fr}.boundary{grid-column:1/-1}.hero{grid-template-columns:1fr 280px}}
 @media(max-width:700px){.reg-head-actions{align-items:flex-start}.reg-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.reg-item{grid-template-columns:1fr}.reg-item aside{grid-column:auto}.kpi-grid{grid-template-columns:1fr 1fr}.insight-row{grid-template-columns:65px 1fr}.insight-row aside{grid-column:2;text-align:left}.hierarchy{grid-template-columns:1fr}.office{width:calc(100% - 24px);padding-top:42px}.hero{grid-template-columns:1fr}.toolbar{flex-wrap:wrap}.toolbar>div{flex:1;min-width:40%}.toolbar button{margin-left:auto}.desks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dashboard{grid-template-columns:1fr}.boundary{grid-column:auto}.legend em{width:100%;margin:0}.finding{grid-template-columns:65px 1fr;gap:8px}.finding aside{grid-column:2;text-align:left}.section-title h2{font-size:21px}footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.person,.employee.is-running .person,.employee.is-running .progress i{animation:none!important}}
+
+.office .mgmt{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;padding:22px;border-radius:18px;margin:0 0 24px}.mgmt h2{font:800 clamp(20px,2.4vw,26px)/1.25 Manrope;margin:0 0 8px}.mgmt p{font-size:16px;line-height:1.55;margin:0 0 8px}.mgmt small{font-size:13px;color:var(--muted)}.mgmt dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}.mgmt dl div{display:flex;flex-direction:column;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2)}.mgmt dt{font-size:13px;line-height:1.35;color:var(--muted)}.mgmt dd{margin:0;font:800 30px/1 Manrope}
+.agent-grid-title{font:800 20px Manrope;margin:0 0 12px}.agent-grid-title span{display:block;font:400 14px/1.5 "DM Sans",sans-serif;color:var(--muted)}
+.office .agent-work-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.agent-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line);border-top:4px solid var(--tone,#8297ad);background:var(--panel2);color:var(--text);font-family:inherit;cursor:pointer;transition:transform .15s,border-color .15s}.agent-card:hover{transform:translateY(-3px)}.agent-card:focus-visible,.agent-dialog button:focus-visible,.office summary:focus-visible,.agent-dialog summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.agent-card strong{font:800 16px/1.3 Manrope}.agent-unit,.agent-count{font-size:13px;color:var(--muted)}.agent-score{font-size:14px;font-weight:700;margin-top:auto}.agent-bar{width:100%;height:8px;border-radius:9px;background:color-mix(in srgb,var(--text) 14%,transparent);overflow:hidden}.agent-bar i{display:block;height:100%;background:var(--tone,#8297ad)}
+.good{--tone:#1f9d68}.warn{--tone:#d97706}.bad{--tone:#d9364f}.run{--tone:#1d8fc9}.agent-pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid var(--tone,#8297ad);background:color-mix(in srgb,var(--tone,#8297ad) 18%,transparent);color:var(--text)}
+.agent-dialog{width:min(720px,calc(100% - 24px));max-height:88vh;padding:0 22px 22px;border-radius:18px;border:1px solid var(--line);background:var(--bg,#0b1528);color:var(--text);overflow:auto;overscroll-behavior:contain}.agent-dialog::backdrop{background:rgba(3,8,20,.7);backdrop-filter:blur(4px)}.agent-dialog-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 0 10px;background:var(--bg,#0b1528);z-index:1}.agent-dialog-head h2{font:800 22px/1.25 Manrope;margin:0}.agent-dialog-head p{margin:2px 0 0;font-size:14px;color:var(--muted)}.agent-dialog-head button{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:18px;cursor:pointer}
+.agent-dialog p,.agent-dialog li{font-size:15px;line-height:1.55}.agent-dialog h3{font:800 16px Manrope;margin:20px 0 10px}.kpi-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.kpi-tiles div{border:1px solid var(--line);border-radius:11px;padding:10px;background:var(--panel2)}.kpi-tiles small{display:block;font-size:12px;color:var(--muted)}.kpi-tiles b{font:800 19px/1.3 Manrope}
+.kpi-table{overflow-x:auto}.kpi-table table{width:100%;border-collapse:collapse;font-size:14px}.kpi-table th,.kpi-table td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}.kpi-table td.ok{color:#1f9d68;font-weight:700}.kpi-table td.no{color:#d97706;font-weight:700}
+.dlg-finding{border-left:4px solid #8297ad;border-radius:8px;padding:10px 12px;margin-bottom:10px;background:var(--panel2)}.dlg-finding.critical,.dlg-finding.high{border-color:#d9364f}.dlg-finding.medium{border-color:#d97706}.dlg-finding p{margin:6px 0 0}.dlg-finding small{display:block;margin-top:6px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.jobdesk{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:0 14px}.jobdesk summary{cursor:pointer;font-weight:700;padding:14px 0}
+.office .tech{margin:26px 0;border-radius:16px;padding:0 16px}.tech>summary{cursor:pointer;font:700 16px Manrope;padding:18px 0}.tech-body{padding-bottom:16px}
+.office .agent-work-note{font-size:13px;line-height:1.5;color:var(--muted)}
+@media(max-width:800px){.office .mgmt{grid-template-columns:1fr}.kpi-tiles{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.mgmt dl{grid-template-columns:1fr 1fr 1fr}.mgmt dd{font-size:24px}.kpi-table table{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.agent-card{transition:none}.agent-card:hover{transform:none}}
+.office .hero{min-height:0;padding:0;text-align:left}
 </style>
 <script is:inline>
 (()=>{
@@ -202,29 +232,65 @@ const hierarchy = [
  const link=el("a","","BUKA SUMBER RESMI ↗");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";body.append(link,el("p","","UNIT PENGAMPU · "+(item.owner_unit||"Kepala Sekolah dan unit terkait")),el("p","","DRAF TINDAKAN · "+(item.recommended_action||"Telaah dokumen dan tetapkan tindak lanjut.")));
  meta.append(el("b","",item.source_label||item.source_key),el("span","",item.published_at?"TERBIT "+fmt(item.published_at):"TERDETEKSI "+fmt(item.discovered_at)));row.append(priority,body,meta);root.append(row);});
  }
- function renderAgentWork(d){
-  const root=$("#agent-work-grid");if(!root)return;root.replaceChildren();
-  const rows=Object.fromEntries((d.agents||[]).map(a=>[a.agent_key,a]));
-  const latest=d.display||d.latest;
-  txt("#agent-work-updated",latest?.finished_at?"LAST AUDIT · "+fmt(latest.finished_at):latest?.status==="running"?"AUDIT SEDANG BERJALAN":"MENUNGGU AUDIT");
-  for(const meta of jobdeskDetails){
-   const a=rows[meta.key],related=(d.findings||[]).filter(f=>f.agent_key===meta.key);
-   const card=el("article","agent-work-card"),head=el("div","agent-work-head"),heading=el("div",""),state=el("span","agent-work-state",!a?"PENDING":a.state==="error"?"ERROR":a.state==="warning"?"REVIEW":"COMPLETED");
-   heading.append(el("small","",meta.unit),el("h3","",pixelNames[jobdeskDetails.indexOf(meta)]));
-   head.append(heading,state);card.append(head);
-   const metaRow=el("div","agent-work-meta");metaRow.append(el("span","",a?"SCORE "+a.score+"/100":"BELUM DINILAI"),el("span","",a?related.length+" TEMUAN":"0 TEMUAN"),el("span","", "ATASAN · "+meta.reports));card.append(metaRow);
-   card.append(el("b","","Mandat pekerjaan"),el("p","",meta.task),el("b","","Cakupan pemeriksaan"));
-   const checks=el("ul","");meta.checks.forEach(item=>checks.append(el("li","",item)));card.append(checks);
-   const result=el("div","agent-work-result");result.append(el("strong","","HASIL TERCATAT"),el("p","",a?.summary||"Belum ada hasil untuk peran ini pada siklus audit yang ditampilkan."),el("p","",meta.output));card.append(result);
-   if(related.length){const finding=related[0],box=el("div","agent-work-finding");box.append(el("strong","", "TEMUAN · "+finding.severity.toUpperCase()+" · "+finding.title),el("p","",finding.description));if(finding.evidence)box.append(el("p","","Bukti: "+finding.evidence));box.append(el("p","","Rekomendasi: "+finding.recommendation));card.append(box);}
-   else if(a)card.append(el("p","agent-work-note","Tidak ada temuan yang dihasilkan agen ini pada siklus tersebut. Ini bukan bukti bahwa seluruh kontrol telah aman."));
-   root.append(card);
-  }
+ const SEV={critical:"Kritis",high:"Tinggi",medium:"Sedang",low:"Rendah",info:"Info"};
+ let officeData=null,openKey=null,openSignature="";
+ function agentView(meta){
+  const d=officeData||{},a=(d.agents||[]).find(x=>x.agent_key===meta.key),all=(d.findings||[]).filter(f=>f.agent_key===meta.key);
+  const count=k=>all.filter(f=>f.severity===k).length,urgent=count("critical")+count("high");
+  const running=d.latest?.status==="running";
+  let status="none",label="Belum diperiksa";
+  if(running){status="run";label="Sedang diperiksa"}
+  else if(a&&a.state==="error"){status="bad";label="Pemeriksaan gagal"}
+  else if(a&&(urgent>0||a.score<80)){status="warn";label="Perlu perhatian"}
+  else if(a){status="good";label="Baik"}
+  return{meta,a,all,count,urgent,status,label,name:pixelNames[jobdeskDetails.indexOf(meta)]};
  }
+ function renderAgentWork(d){
+  officeData=d;const root=$("#agent-work-grid");if(!root)return;
+  const views=jobdeskDetails.map(agentView),checked=views.filter(v=>v.a),good=views.filter(v=>v.status==="good").length,attn=views.filter(v=>v.status==="warn"||v.status==="bad").length,urgent=views.reduce((n,v)=>n+v.urgent,0);
+  const latest=d.display||d.latest;
+  txt("#agent-work-updated",d.latest?.status==="running"?"Pemeriksaan sedang berjalan":latest?.finished_at?"Pemeriksaan terakhir: "+fmt(latest.finished_at)+(d.latest?.status==="failed"?" · percobaan terbaru gagal":""):"Belum ada pemeriksaan");
+  txt("#mgmt-good",checked.length?good+"/12":"–");txt("#mgmt-attn",checked.length?attn:"–");txt("#mgmt-urgent",checked.length?urgent:"–");
+  const first=views.filter(v=>v.status==="warn"||v.status==="bad").sort((x,y)=>y.urgent-x.urgent||(x.a?.score??0)-(y.a?.score??0)).slice(0,3).map(v=>v.name);
+  txt("#mgmt-verdict",!checked.length?"Belum ada hasil. Jalankan audit untuk melihat kinerja agen.":first.length?"Dahulukan tindak lanjut: "+first.join(", ")+".":checked.length<12?"Tidak ada isu mendesak pada "+checked.length+" agen yang sudah diperiksa.":"Tidak ada isu mendesak yang terdeteksi. Verifikasi manual tetap diperlukan.");
+  const focused=document.activeElement?.dataset?.agentOpen;root.replaceChildren();
+  views.forEach(v=>{
+   const card=el("button","agent-card "+v.status);card.type="button";card.dataset.agentOpen=v.meta.key;card.setAttribute("aria-haspopup","dialog");
+   const bar=el("span","agent-bar"),fill=el("i","");fill.style.width=(v.a?v.a.score:0)+"%";bar.append(fill);
+   card.append(el("span","agent-pill",v.label),el("strong","",v.name),el("span","agent-unit",v.meta.unit),el("span","agent-score",v.a?"Skor "+v.a.score+" dari 100":"Skor belum ada"),bar,el("span","agent-count",v.a?(v.all.length?v.all.length+" temuan":"Tidak ada temuan"):"Menunggu data"));
+   card.addEventListener("click",()=>openAgent(v.meta.key));root.append(card);
+  });
+  if(focused)root.querySelector('[data-agent-open="'+focused+'"]')?.focus({preventScroll:true});
+  if(openKey)renderDialog();
+ }
+ function kpiRow(name,target,actual,ok){const tr=el("tr","");const state=ok===null?"Belum ada data":ok?"Tercapai":"Belum tercapai";tr.append(el("th","",name),el("td","",target),el("td","",actual),el("td",ok===null?"":ok?"ok":"no",state));return tr}
+ function renderDialog(){
+  const meta=jobdeskDetails.find(m=>m.key===openKey);if(!meta)return;const v=agentView(meta);
+  const signature=JSON.stringify([v.a,v.all,v.status]);if(signature===openSignature)return;openSignature=signature;
+  const body=$("#agent-dialog-body"),wasOpen=body.querySelector("details")?.open;body.replaceChildren();
+  txt("#agent-dialog-title",v.name);txt("#agent-dialog-unit",meta.unit);
+  body.append(el("span","agent-pill "+v.status,v.label),el("p","agent-summary",v.a?.summary||"Belum ada hasil pemeriksaan untuk agen ini."));
+  const tiles=el("div","kpi-tiles");
+  [["Skor pemeriksaan",v.a?v.a.score+"/100":"–"],["Jumlah temuan",v.a?String(v.all.length):"–"],["Temuan mendesak",v.a?String(v.urgent):"–"],["Diperiksa pada",v.a?.finished_at?fmt(v.a.finished_at):"–"]].forEach(([k,val])=>{const t=el("div","");t.append(el("small","",k),el("b","",val));tiles.append(t)});
+  body.append(el("h3","","Informasi kinerja"),tiles);
+  if(v.a&&v.all.length)body.append(el("p","sev-line",["critical","high","medium","low","info"].filter(k=>v.count(k)).map(k=>SEV[k]+": "+v.count(k)).join(" · ")));
+  const wrap=el("div","kpi-table"),table=el("table",""),head=el("tr",""),tb=el("tbody","");["KPI","Ambang","Hasil","Status"].forEach(h=>head.append(el("th","",h)));const th=el("thead","");th.append(head);
+  tb.append(kpiRow("Skor pemeriksaan","Minimal 80",v.a?String(v.a.score):"–",v.a?v.a.score>=80:null),kpiRow("Temuan kritis dan tinggi","0",v.a?String(v.urgent):"–",v.a?v.urgent===0:null),kpiRow("Pemeriksaan selesai","Tanpa gagal",v.a?(v.a.state==="error"?"Gagal":"Selesai"):"–",v.a?v.a.state!=="error":null));
+  table.append(th,tb);wrap.append(table);body.append(el("h3","","KPI agen"),wrap,el("p","agent-work-note","Ambang di atas adalah usulan awal dan belum disahkan manajemen."));
+  body.append(el("h3","","Temuan dan tindak lanjut"));
+  if(!v.all.length)body.append(el("p","",v.a?"Tidak ada temuan pada pemeriksaan ini. Itu belum berarti semua kontrol aman.":"Belum ada data."));
+  v.all.forEach(f=>{const box=el("article","dlg-finding "+f.severity);box.append(el("b","",(SEV[f.severity]||f.severity)+" · "+f.title),el("p","",f.description));if(f.recommendation)box.append(el("p","","Tindak lanjut: "+f.recommendation));if(f.evidence)box.append(el("small","","Bukti: "+f.evidence));body.append(box)});
+  const jd=el("details","jobdesk");jd.open=!!wasOpen;const list=el("ul","");meta.checks.forEach(c=>list.append(el("li","",c)));
+  jd.append(el("summary","","Lihat jobdesk"),el("p","",meta.task),el("b","","Yang diperiksa"),list,el("b","","Hasil kerja"),el("p","",meta.output),el("b","","Melapor kepada"),el("p","",meta.reports));body.append(jd);
+ }
+ function openAgent(key){const dlg=$("#agent-dialog");openKey=key;openSignature="";const b=$("#agent-dialog-body");b.replaceChildren();renderDialog();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;}
+ $("#agent-dialog-close").addEventListener("click",()=>$("#agent-dialog").close());
+ $("#agent-dialog").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+ $("#agent-dialog").addEventListener("close",()=>{const k=openKey;openKey=null;document.querySelector('[data-agent-open="'+k+'"]')?.focus({preventScroll:true})});
  function render(d){const latest=d.latest,r=d.display||latest,s=r?.summary||{};auditRunning=latest?.status==="running";updatePixelAgents(d);renderAgentWork(d);if(!r){txt("#engine-status","Siap menjalankan audit");showActivity([],[]);return}const failed=latest?.status==="failed";txt("#engine-status",failed?"Run terbaru gagal · hasil sukses sebelumnya ditampilkan":latest?.status==="running"?"Audit sedang berjalan":latest?.status==="warning"?"Audit selesai · perlu perhatian":"Audit selesai");txt("#health-score",s.score??"--");$("#score-bar").style.width=(s.score??0)+"%";txt("#last-scan",fmt(r.finished_at||r.started_at));txt("#agent-count",(s.completedAgents??d.agents.length??0)+"/12");txt("#finding-count",s.totalFindings??d.findings.length??0);txt("#critical-count",s.critical??0);txt("#duration",r.duration_ms?(r.duration_ms/1000).toFixed(1)+"s":"--");const max=Math.max(1,s.totalFindings||0);["critical","high","medium","low"].forEach(k=>{txt("#num-"+k,s[k]??0);$("#bar-"+k).style.setProperty("--w",((s[k]??0)/max*100)+"%")});const map=Object.fromEntries((d.agents||[]).map(a=>[a.agent_key,a]));document.querySelectorAll(".employee").forEach(c=>{const a=map[c.dataset.agent],state=c.querySelector("[data-state]"),p=c.querySelector("[data-progress]");c.classList.remove("is-running","is-done");if(latest?.status==="running"){c.classList.add("is-running");state.textContent="RUNNING";p.style.width="65%"}else if(a){c.classList.add("is-done");state.textContent=a.state==="error"?"ERROR":a.state==="warning"?"REVIEW":"DONE";p.style.width="100%"}else{state.textContent="STANDBY";p.style.width="0"}});showFindings(d.findings||[]);showActivity(d.agents||[],d.findings||[]);renderKpis(d.kpis||[]);renderInsights(d.insights||[]);renderRegulations(d.regulations||[],d.regulatoryScan);if(failed)$("#findings").prepend(el("p","empty","Perhatian: siklus terbaru gagal. Data yang tampil berasal dari audit sukses sebelumnya, bukan kondisi real-time."))}
  async function refresh(){try{const r=await fetch("/api/office/status",{cache:"no-store"});if(!r.ok)throw Error();render(await r.json())}catch{txt("#engine-status","API belum tersedia")}}
  async function run(){const b=$("#run-audit");b.disabled=true;b.textContent="Audit berjalan...";try{const r=await fetch("/api/office/run",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}),d=await r.json();if(!r.ok)throw Error(d.error||"Audit gagal");await refresh()}catch(e){txt("#engine-status",e.message||"Audit gagal")}finally{b.disabled=false;b.textContent="▶ Jalankan audit"}}
- $("#run-audit").addEventListener("click",run);
+ $("#run-audit").addEventListener("click",run);renderAgentWork({agents:[],findings:[]});
  async function scanRegulations(){const b=$("#scan-regulations");b.disabled=true;b.textContent="Memindai sumber...";try{const r=await fetch("/api/office/regulations/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}),d=await r.json();if(!r.ok)throw Error(d.error||"Pemindaian gagal");await refresh();}catch(e){txt("#reg-updated",e.message||"Pemindaian gagal")}finally{b.disabled=false;b.textContent="↻ Pindai sumber regulasi"}}
  $("#scan-regulations").addEventListener("click",scanRegulations);refresh();updateScheduleClock();rotateShift();setInterval(refresh,20000);setInterval(updateScheduleClock,1000);setInterval(rotateShift,2200);setInterval(()=>{const n=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));txt("#pixel-scene-clock",n.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false})+" WIB")},1000);
 })();
