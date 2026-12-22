@@ -33,3 +33,10 @@ The current engine is a deterministic multi-agent audit runner. No generative mo
 - The page sends `noindex, nofollow, noarchive` metadata and is not linked from the public biography. This is not access control; use authentication or Cloudflare Access for true privacy.
 - Results contain bounded evidence snippets and avoid copying credential values.
 - Any finding affecting identity, privacy, or security must be verified by a human before remediation.
+
+## Pixel-art desktop office
+- The dashboard includes a responsive 2D canvas scene inspired by the AutoIDX pixel-art office.
+- Twelve workstations map one-to-one to the twelve audit roles; desk labels, role colors, room, monitors, plants, clock, and ambient character animation are drawn at low resolution and scaled with pixelated rendering.
+- Workstation state is derived from the persisted audit response: standby, running, completed, or review. Selecting a desk shows the corresponding role, responsibility, and latest available status summary.
+- Ambient character motion is decorative only. It must not be interpreted as evidence that an agent is executing a task; only database-backed status labels indicate audit state.
+- The scene respects `prefers-reduced-motion`; the existing audit cards and findings remain available as the detailed status interface.
