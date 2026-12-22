@@ -40,3 +40,13 @@ The current engine is a deterministic multi-agent audit runner. No generative mo
 - Workstation state is derived from the persisted audit response: standby, running, completed, or review. Selecting a desk shows the corresponding role, responsibility, and latest available status summary.
 - Ambient character motion is decorative only. It must not be interpreted as evidence that an agent is executing a task; only database-backed status labels indicate audit state.
 - The scene respects `prefers-reduced-motion`; the existing audit cards and findings remain available as the detailed status interface.
+
+## Individual jobdesk analysis view
+The /ai-office dashboard now includes a 12-role worklog. Each role shows its mandate, reporting line, intended inspection scope, expected output, latest persisted agent summary, finding count, and the first linked finding with evidence/recommendation when present. The view is populated from the audit status API and D1-backed agent/finding records; it does not fabricate completed findings when a run is missing.
+
+The frontend pixel canvas initializes its DOM selector before querying the canvas. This avoids a JavaScript temporal-dead-zone error that previously could stop the entire inline dashboard script before animation, polling, and rendering started.
+
+## Scheduler and execution distinction
+Cloudflare Worker Cron Trigger is configured as 0 0,5,9 * * * UTC, equivalent to 07:00, 12:00, and 16:00 WIB. Each scheduled invocation runs the public read-only audit, public KPI collection, and regulatory-source scan. Cron schedules backend execution only; pixel-art animation is browser-side requestAnimationFrame and runs while the dashboard is open, subject to the browser's reduced-motion preference and background-tab throttling.
+
+The twelve agents are deterministic rule-based checkers. The dashboard's jobdesk descriptions and persisted summaries/findings make their work legible, but do not represent twelve independent LLM reasoning sessions. Any finding remains an indicator for human verification.
