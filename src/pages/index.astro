@@ -213,7 +213,7 @@ const views = [
         else {
           const old = panels.find(panel => panel.dataset.panel === active);
           if (old && !reduceMotion) {
-            old.animate([{opacity:1,filter:"blur(0)",transform:"translateY(0) scale(1)"},{opacity:0,filter:"blur(7px)",transform:"translateY(-7px) scale(.985)"}],{duration:150,easing:"ease",fill:"forwards"}).finished.finally(apply);
+            const animation = old.animate([{opacity:1,filter:"blur(0)",transform:"translateY(0) scale(1)"},{opacity:0,filter:"blur(7px)",transform:"translateY(-7px) scale(.985)"}],{duration:150,easing:"ease",fill:"forwards"}); animation.finished.finally(() => { animation.cancel(); apply(); });
           } else apply();
         }
         history.replaceState(null,"","#"+id);
@@ -225,25 +225,6 @@ const views = [
         active = "overview";
         render(hash);
       }
-      const box = document.getElementById("lightbox");
-      const image = document.getElementById("lightboxImage");
-      const close = document.getElementById("lightboxClose");
-      let focusReturn = null;
-      document.querySelectorAll("[data-lightbox]").forEach(button => button.addEventListener("click",() => {
-        focusReturn = button;
-        image.src = button.dataset.src;
-        image.alt = button.dataset.alt || "Dokumentasi";
-        box.classList.add("is-open");
-        close.focus();
-      }));
-      const closeBox = () => {
-        box.classList.remove("is-open");
-        image.src = "";
-        focusReturn?.focus();
-      };
-      close?.addEventListener("click",closeBox);
-      box?.addEventListener("click",event => { if (event.target === box) closeBox(); });
-      document.addEventListener("keydown",event => { if (event.key === "Escape" && box?.classList.contains("is-open")) closeBox(); });
     })();
   </script>
 </SiteLayout>
