@@ -26,8 +26,10 @@ Di sisi operasional sekolah, layanan digital bertambah dan perlu dipantau dari s
 - Dashboard kantor 12 agen pixel-art.
 - Pemeriksaan halaman publik PINTUKU dan source code publik repository Kelulusan.
 - Pemeriksaan indikator antarmuka, route, identitas/RBAC, privasi, keamanan, dependensi, aksesibilitas, performa, API, QA, dan dokumentasi.
-- Penyimpanan ringkasan siklus audit dan temuan di Cloudflare D1.
-- Pemicu manual dan jadwal terencana setiap 30 menit.
+- Penyimpanan ringkasan siklus audit, snapshot KPI publik, insight berbasis aturan, dan temuan di Cloudflare D1.
+- Pemicu manual dan jadwal tiga kali sehari: 07.00, 12.00, dan 16.00 WIB.
+- Pembacaan endpoint KPI publik PINTUKU untuk Akademik, Kesiswaan, dan Sarpras; hanya field agregat yang diizinkan disimpan.
+- Insight proaktif berbasis aturan, dengan bukti, sumber, dan waktu snapshot; bukan keluaran LLM generatif.
 - Bukti terbatas, rekomendasi, dan status agen.
 
 ### Tidak termasuk
@@ -94,7 +96,7 @@ Baseline dikumpulkan pada tahap discovery. Target angka final ditetapkan bersama
 - Frontend: Astro static page di repository portofolio.
 - Runtime: Cloudflare Worker.
 - Persistence: Cloudflare D1.
-- Schedule: Cron setiap 30 menit.
+- Schedule: Cloudflare Workers Cron 0 0,5,9 * * * UTC = 07.00, 12.00, dan 16.00 WIB.
 - Inputs: HTTP GET ke portal publik dan GitHub API/raw source publik.
 - Outputs: ringkasan run, status 12 agen, dan findings.
 - PINTUKU tetap berada di repository dan sistemnya sendiri; prototipe audit tidak menulis ke sana.
@@ -122,4 +124,10 @@ Baseline dikumpulkan pada tahap discovery. Target angka final ditetapkan bersama
 5. Tutup dengan pembelajaran peserta, metrik pilot, dan permintaan dukungan.
 
 ## Pernyataan status
-Prototipe dashboard dan worker telah dibangun dan deployment Cloudflare berhasil. Database D1 membuktikan beberapa siklus cron telah selesai: salah satu siklus memeriksa portal dengan HTTP 200 dan menjalankan 12 agen, tetapi terdapat juga siklus gagal. Sampel audit sebelumnya mencatat empat temuan, termasuk satu indikator kredensial yang ternyata dipicu penyebutan marker private-key di komentar dokumentasi; pemindai telah dikalibrasi: marker private-key harus cocok sebagai header utuh, komentar diabaikan, dan deteksi assignment kredensial mencatat lokasi serta menyamarkan nilai. Patch engine dan dashboard status fallback sudah berhasil dibuild dan dideploy pada 22 Desember 2026. Dashboard kini menampilkan hasil sukses terakhir saat siklus terbaru gagal, disertai peringatan bahwa data bukan kondisi real-time. Audit ulang pasca-patch masih menunggu siklus berikutnya. Angka temuan dan skor lama tidak boleh dipakai sebagai hasil final presentasi. Tidak ada klaim bahwa AI generatif telah diintegrasikan.
+Per 22 Desember 2026, Cloudflare Workers Cron terkonfigurasi pada 07.00, 12.00, dan 16.00 WIB. Snapshot audit D1 terakhir yang dapat diverifikasi pada 07.00 WIB berstatus completed: portal publik HTTP 200, 12/12 pemeriksaan selesai, durasi 885 ms, skor heuristik 100, dan satu temuan kategori info; tidak ada temuan critical/high/medium/low pada siklus tersebut. Skor adalah heuristik internal, bukan sertifikasi keamanan. Riwayat juga memuat siklus gagal dan hasil lama yang berbeda, sehingga presentasi harus menyebut waktu snapshot dan tidak menyamakan hasil audit dengan kondisi real-time.
+
+Pemindaian regulasi terakhir berstatus partial: hanya 1 dari 5 sumber terbaca pada siklus itu, sedangkan empat sumber lain gagal diakses; dua kandidat ditemukan dari JDIH Kemendikdasmen dan dua referensi baseline BPK telah disemai. Kandidat tetap berstatus needs_review. Jangan menyatakan pemantauan lima sumber telah berjalan penuh atau bahwa seluruh regulasi terbaru sudah terdeteksi.
+
+Perbaikan runtime terbaru telah masuk ke GitHub main dan berhasil dibuild serta dideploy melalui Cloudflare Workers Builds pada 22 Desember 2026. Build `ffe1de41-cdce-411a-8501-623c950d8fc5` berstatus success; Astro membangun 8 halaman termasuk `/ai-office`; Worker version 32 aktif dengan trafik 100%. GitHub main terhubung ke Workers Builds pada trigger `raka-portfolio-main-production`, dengan build `npm run build` dan deploy `npx wrangler deploy`. Perbaikan yang ikut terdeploy menangani API status ketika belum ada riwayat audit dan membedakan status agen error pada worklog. Pengujian browser visual dan respons HTTP endpoint pasca-deploy masih perlu dilakukan secara langsung sebelum demonstrasi.
+
+Dashboard masih unlisted/noindex, bukan terlindungi autentikasi. Jangan menyimpan catatan manajemen atau data pribadi di dalamnya sebelum Cloudflare Access dan kontrol peran diaktifkan. Tidak ada klaim bahwa AI generatif telah diintegrasikan; 12 agen tetap pemeriksa deterministik berbasis aturan.
