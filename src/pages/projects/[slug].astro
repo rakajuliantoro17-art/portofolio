@@ -55,7 +55,7 @@ const content = details[slug] ?? { intro: project.summary, sections: [["Ringkasa
     <div class="eyebrow">RINGKASAN PROYEK / {project.category}</div>
     <h1><span class="gradient">{project.title}</span></h1>
     <p>{content.intro}</p>
-    <div class="actions"><a class="btn" href="/#proyek">← Kembali ke semua proyek</a>{content.links.map(link=><a class="btn primary" href={link.url} target={link.url.startsWith("http") ? "_blank" : undefined} rel={link.url.startsWith("http") ? "noreferrer" : undefined}>{link.label} ↗</a>)}</div>
+    <div class="actions"><a class="btn" href="/#projects">← Kembali ke semua proyek</a>{content.links.map(link=><a class="btn primary" href={link.url} target={link.url.startsWith("http") ? "_blank" : undefined} rel={link.url.startsWith("http") ? "noreferrer" : undefined}>{link.label} ↗</a>)}</div>
   </section>
   <section class="wrap wrap-section" style="padding-top:20px">
     <div class="grid three">
