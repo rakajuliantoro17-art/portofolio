@@ -187,7 +187,7 @@ async function statusResponse(env:Env){
   env.DB.prepare("SELECT id,module_key,created_at,priority,title,message,evidence_json,mode,source_url FROM agent_insights ORDER BY created_at DESC LIMIT 12").all()
  ]);
  const normalized=(r:any)=>r?{...r,summary:r.summary_json?JSON.parse(r.summary_json):null}:null;
- return Response.json({ok:true,latest:normalized(latest),lastSuccessful:normalized(lastSuccessful),display:normalized(display),agents:agents.results,findings:findings.results,history:history.results.map(normalized),kpis:kpiRows.results.map((x:any)=>({...x,metrics:x.metrics_json?JSON.parse(x.metrics_json):null})),insights:insightRows.results.map((x:any)=>({...x,evidence:x.evidence_json?JSON.parse(x.evidence_json):null})),regulations:regulationRows.results,regulatoryScan:regulatoryScan?{...regulatoryScan,results_json:regulatoryScan.results_json?JSON.parse(regulatoryScan.results_json):[]}:null},{headers:{"Cache-Control":"no-store, max-age=0"}});
+ return Response.json({ok:true,latest:normalized(latest),lastSuccessful:normalized(lastSuccessful),display:normalized(display),agents:agents.results,findings:findings.results.map((x:any)=>({...x,evidence:null,source_path:null,line_number:null})),history:history.results.map(normalized),kpis:kpiRows.results.map((x:any)=>({...x,metrics:x.metrics_json?JSON.parse(x.metrics_json):null})),insights:insightRows.results.map((x:any)=>({...x,evidence:x.evidence_json?JSON.parse(x.evidence_json):null})),regulations:regulationRows.results,regulatoryScan:regulatoryScan?{...regulatoryScan,results_json:regulatoryScan.results_json?JSON.parse(regulatoryScan.results_json):[]}:null},{headers:{"Cache-Control":"no-store, max-age=0"}});
 }
 export default{
  async fetch(request:Request,env:Env):Promise<Response>{
