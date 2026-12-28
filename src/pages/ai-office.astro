@@ -444,14 +444,29 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
   c.imageSmoothingEnabled=false;
   drawPixelRoom(t);for(let i=0;i<12;i++)if(i!==pixelSelected)drawWorkstation(i,t);
   if(pixelSelected>=0){c.fillStyle="rgba(5,10,22,"+Math.min(.45,(camera.z-1)*.45).toFixed(3)+")";c.fillRect(-20,-20,PW+40,PH+40);drawWorkstation(pixelSelected,t);}
-  c.fillStyle="#8baac2";c.font="7px monospace";c.fillText("12 DESKS  ·  PUBLIC DATA ONLY",14,291);
+  c.fillStyle="#8baac2";c.font="7px monospace";c.fillText(pixelBanner,14,291);
   c.fillStyle="#77e9ff";c.fillText("PINTUKU AUDIT LAB",365,291);
  }
  function updatePixelDetail(i){
   if(i<0){txt("#pixel-agent-name","Pilih salah satu meja kerja");txt("#pixel-agent-role","Klik karakter atau workstation untuk melihat detail.");txt("#pixel-agent-state","Menunggu data audit.");return}
   const a=pixelAgents[i];txt("#pixel-agent-name",pixelNames[i]);txt("#pixel-agent-role",pixelRoles[i]+" · "+pixelTasks[i]);txt("#pixel-agent-state",(a.state==="running"?"AUDIT BERJALAN":a.state==="done"?"AUDIT SELESAI":a.state==="review"?"PERLU REVIEW":"STANDBY")+" · "+a.summary);
  }
+ /* The office follows the real audit: agents work while the request is in flight, then each desk reveals the
+    result stored for that agent. A replay of an older run is always labelled as a replay. */
+ let pixelPlaying=false,pixelBanner="12 DESKS  ·  PUBLIC DATA ONLY",lastOfficeData=null;
+ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ function setScene(state,banner){txt("#pixel-scene-state",state);pixelBanner=banner;drawPixelScene(pixelFrame);}
+ async function revealResults(d,label,note){
+  const rows=Object.fromEntries((d.agents||[]).map(a=>[a.agent_key,a]));
+  for(let i=0;i<pixelAgents.length;i++){
+   const a=pixelAgents[i],row=rows[a.key];
+   a.state=row?(row.state==="warning"?"review":row.state==="completed"?"done":"standby"):"standby";a.summary=row?.summary||"Belum ada hasil.";
+   setScene(label+" "+(i+1)+"/12",note);if(pixelSelected===i)updatePixelDetail(i);
+   await pause(pixelReduced?0:650);
+  }
+ }
  function updatePixelAgents(d){
+  lastOfficeData=d;if(pixelPlaying)return;pixelBanner="12 DESKS  ·  PUBLIC DATA ONLY";
   const latest=d.latest,byKey=Object.fromEntries((d.agents||[]).map(a=>[a.agent_key,a]));
   pixelAgents.forEach((a,i)=>{const row=byKey[a.key];if(latest?.status==="running"){a.state=row?(row.state==="warning"?"review":row.state==="completed"?"done":"running"):"running";a.summary=row?.summary||"Siklus audit sedang berlangsung.";}else if(row){a.state=row.state==="warning"?"review":"done";a.summary=row.summary||"Pemeriksaan selesai.";}else{a.state="standby";a.summary=latest?.status==="failed"?"Belum ada hasil pada siklus terbaru.":"Belum ada data pemeriksaan.";}});
   txt("#pixel-scene-state",latest?.status==="running"?"AUDIT IN PROGRESS":latest?.status==="failed"?"LAST RUN FAILED":latest?"LAST RUN · "+String(latest.status).toUpperCase():"SYSTEM IDLE");
@@ -592,7 +607,26 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
  $("#agent-dialog").addEventListener("close",()=>{const k=openKey;openKey=null;document.querySelector('[data-agent-open="'+k+'"]')?.focus({preventScroll:true})});
  function render(d){const latest=d.latest,r=d.display||latest,s=r?.summary||{};auditRunning=latest?.status==="running";updatePixelAgents(d);renderAgentWork(d);if(!r){txt("#engine-status","Siap menjalankan audit");showActivity([],[]);return}const failed=latest?.status==="failed";txt("#engine-status",failed?"Run terbaru gagal · hasil sukses sebelumnya ditampilkan":latest?.status==="running"?"Audit sedang berjalan":latest?.status==="warning"?"Audit selesai · perlu perhatian":"Audit selesai");countUp("#health-score",s.score);$("#score-bar").style.width=(s.score??0)+"%";txt("#last-scan",fmt(r.finished_at||r.started_at));txt("#agent-count",(s.completedAgents??d.agents.length??0)+"/12");txt("#finding-count",s.totalFindings??d.findings.length??0);txt("#critical-count",s.critical??0);txt("#duration",r.duration_ms?(r.duration_ms/1000).toFixed(1)+"s":"--");const max=Math.max(1,s.totalFindings||0);["critical","high","medium","low"].forEach(k=>{txt("#num-"+k,s[k]??0);$("#bar-"+k).style.setProperty("--w",((s[k]??0)/max*100)+"%")});const map=Object.fromEntries((d.agents||[]).map(a=>[a.agent_key,a]));document.querySelectorAll(".employee").forEach(c=>{const a=map[c.dataset.agent],state=c.querySelector("[data-state]"),p=c.querySelector("[data-progress]");c.classList.remove("is-running","is-done");if(latest?.status==="running"){c.classList.add("is-running");state.textContent="RUNNING";p.style.width="65%"}else if(a){c.classList.add("is-done");state.textContent=a.state==="error"?"ERROR":a.state==="warning"?"REVIEW":"DONE";p.style.width="100%"}else{state.textContent="STANDBY";p.style.width="0"}});showFindings(d.findings||[]);showActivity(d.agents||[],d.findings||[]);renderKpis(d.kpis||[]);renderInsights(d.insights||[]);renderRegulations(d.regulations||[],d.regulatoryScan);if(failed)$("#findings").prepend(el("p","empty","Perhatian: siklus terbaru gagal. Data yang tampil berasal dari audit sukses sebelumnya, bukan kondisi real-time."))}
  async function refresh(){try{const r=await fetch("/api/office/status",{cache:"no-store"});if(!r.ok)throw Error();render(await r.json())}catch{txt("#engine-status","API belum tersedia")}}
- async function run(){const b=$("#run-audit");b.disabled=true;b.textContent="Audit berjalan...";try{const r=await fetch("/api/office/run",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}),d=await r.json();if(!r.ok)throw Error(d.error||"Audit gagal");await refresh()}catch(e){txt("#engine-status",e.message||"Audit gagal")}finally{b.disabled=false;b.textContent="▶ Jalankan audit"}}
+ async function run(){
+  if(pixelPlaying)return;
+  const b=$("#run-audit");b.disabled=true;b.textContent="Audit berjalan...";pixelPlaying=true;pixelSelected=-1;updatePixelDetail(-1);
+  document.querySelector('#office-float [data-of="full"]')?.click();
+  pixelAgents.forEach(a=>{a.state="running";a.summary="Menunggu hasil pemeriksaan.";});setScene("AUDIT BERJALAN","AUDIT BERJALAN  ·  LANGSUNG");
+  try{
+   const[r]=await Promise.all([fetch("/api/office/run",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}),pause(2500)]),d=await r.json();
+   const cooled=r.status===429,busy=d.skipped===true;
+   if(!cooled&&!r.ok)throw Error(d.error||"Audit gagal");
+   await refresh();const data=lastOfficeData;
+   if(busy)throw Error(d.reason||"Audit lain sedang berjalan.");
+   if(!data?.agents?.length)throw Error("Belum ada hasil audit tersimpan.");
+   const when=(data.display||data.latest)?.finished_at,stamp=when?fmt(when):"";
+   if(cooled){txt("#engine-status",(d.error||"Audit baru dibatasi.")+" Menampilkan ulang hasil terakhir.");await revealResults(data,"PUTAR ULANG","PUTAR ULANG  ·  "+stamp);}
+   else await revealResults(data,"HASIL AUDIT","HASIL AUDIT BARU  ·  "+stamp);
+  }catch(e){
+   pixelAgents.forEach(a=>{a.state="standby";a.summary="Tidak ada hasil baru.";});setScene("AUDIT GAGAL","AUDIT GAGAL  ·  TIDAK ADA HASIL BARU");txt("#engine-status",e.message||"Audit gagal");
+   await pause(4000);
+  }finally{pixelPlaying=false;b.disabled=false;b.textContent="▶ Jalankan audit";}
+ }
  $("#run-audit").addEventListener("click",run);renderAgentWork({agents:[],findings:[]});
  async function scanRegulations(){const b=$("#scan-regulations");b.disabled=true;b.textContent="Memindai sumber...";try{const r=await fetch("/api/office/regulations/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}),d=await r.json();if(!r.ok)throw Error(d.error||"Pemindaian gagal");await refresh();}catch(e){txt("#reg-updated",e.message||"Pemindaian gagal")}finally{b.disabled=false;b.textContent="↻ Pindai sumber regulasi"}}
  $("#scan-regulations").addEventListener("click",scanRegulations);refresh();updateScheduleClock();rotateShift();setInterval(refresh,20000);setInterval(updateScheduleClock,1000);setInterval(rotateShift,2200);setInterval(()=>{const n=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));txt("#pixel-scene-clock",n.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false})+" WIB")},1000);
