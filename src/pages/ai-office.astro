@@ -197,6 +197,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
 
  const $=s=>document.querySelector(s);
  const pixelCanvas=$("#pixel-office-canvas"),pixelCtx=pixelCanvas?.getContext("2d"),PW=480,PH=300;
+ const RENDER_SCALE=2;
  const pixelColors=["#ff9ecb","#b7a2ff","#8ef0c4","#ffd27d","#ff8585","#e8a5ff","#8db5ff","#a7b5ff","#73e3d2","#f2a47d","#c4e887","#77e9ff"];
  const pixelNames=["UI Audit Operator","Route & API Operator","Identity & RBAC Specialist","Privacy & Compliance Officer","Security Specialist","Accessibility Specialist","QA & Supply Chain Team Leader","Audit Reporting Supervisor","Engineering Manager","Security & Reliability Manager","Head of Audit Operations","Chief Audit Executive"];
  const pixelRoles=["Operasional UI","Operasional routing","Identity & Access","Privasi & kepatuhan","Keamanan aplikasi","Aksesibilitas","QA & dependensi","Pelaporan audit","Engineering","Security & API","Koordinasi audit","Pimpinan audit"];
@@ -222,12 +223,20 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
  function drawPixelRoom(t){
   const c=pixelCtx;if(!c)return;
   px(c,"#0d1930",0,0,PW,PH);px(c,"#172b45",0,0,PW,38);px(c,"#29425d",0,36,PW,3);
-  // tiled floor
-  for(let y=39;y<PH;y+=16)for(let x=(Math.floor((y-39)/16)%2?0:16);x<PW;x+=32){px(c,"#182c43",x,y,16,16);px(c,"#1b3049",x+1,y+1,14,14);}
-  // panoramic windows and night skyline
-  px(c,"#6ab4d2",16,7,92,24);px(c,"#b7e9f7",19,10,86,18);px(c,"#8ac9e2",20,11,84,16);
-  px(c,"#315d7b",20,26,84,2);[0,1,2,3,4,5,6,7].forEach(i=>{const h=[8,14,10,18,12,16,9,13][i];px(c,"#254562",22+i*10,28-h,8,h);if(i%2===0)px(c,"#f6d58a",24+i*10,30-h,2,2)});
-  px(c,"#203b58",111,6,2,28);px(c,"#203b58",62,6,2,28);
+  // floor: tiles projected toward a vanishing point above the back wall
+  const vpx=PW/2-look.x*14,vpy=-90,at=(x0,y)=>vpx+(x0-vpx)*(y-vpy)/(PH-vpy);
+  for(let n=0,y=39;y<PH;n++){const next=Math.min(PH,y+9+n*2.4);
+   for(let m=-9;m<9;m++){const x0=PW/2+m*44-look.x*4,x1=x0+44;c.fillStyle=(n+m)&1?"#1b3049":"#182c43";
+    c.beginPath();c.moveTo(at(x0,y),y);c.lineTo(at(x1,y),y);c.lineTo(at(x1,next),next);c.lineTo(at(x0,next),next);c.closePath();c.fill();}
+   y=next;}
+  // window: the frame is on the wall, the skyline behind it moves less than the frame
+  const wx=-look.x*2,far=look.x*6;
+  px(c,"#6ab4d2",16+wx,7,92,24);px(c,"#8ac9e2",19+wx,10,86,18);
+  c.save();c.beginPath();c.rect(19+wx,10,86,18);c.clip();
+  px(c,"#b7e9f7",12+far,10,104,6);
+  [8,14,10,18,12,16,9,13,11,15].forEach((h,i)=>{px(c,"#254562",12+i*10+far,28-h,8,h);if(i%2===0)px(c,"#f6d58a",14+i*10+far,30-h,2,2)});
+  c.restore();
+  px(c,"#203b58",62+wx,6,2,28);
   // office signage and status board
   px(c,"#081426",150,6,184,25);px(c,"#3b607d",150,6,184,2);px(c,"#203b58",150,29,184,2);
   c.fillStyle="#9cecff";c.font="bold 8px monospace";c.fillText("SMAN 1 SOOKO  /  AI AGENT OFFICE",158,17);
@@ -244,13 +253,32 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
  }
  /* 2D skeleton rig, rasterised on the integer pixel grid so limbs stay crisp (no canvas rotation). */
  const OUTLINE="#0b1220",SKIN="#e7b58f",SKIN_BACK="#c99372",HAIR="#28364b";
+ /* Normal mapping: each body pixel gets a surface normal (cylinder or sphere, plus fabric folds) and is lit
+    by the room light and by the agent's monitor. Light levels are stepped to keep the pixel-art look. */
+ const rgbCache=new Map(),litCache=new Map(),screenLight={x:0,y:0,rgb:[87,113,138],name:"#57718a"};
+ function toRgb(color){let v=rgbCache.get(color);if(!v){v=color[0]==="#"?[1,3,5].map(n=>parseInt(color.slice(n,n+2),16)):color.match(/\d+/g).map(Number);rgbCache.set(color,v);}return v;}
+ function lit(color,x,y,nx,ny){
+  const nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny)),room=-.5*nx-.65*ny+.57*nz;
+  const level=room>.82?3:room>.5?2:room>.15?1:0;
+  const lx=screenLight.x-x,ly=screenLight.y-y,d=Math.hypot(lx,ly,14),glow=(nx*lx+ny*ly+nz*14)/d;
+  const tint=glow>.8&&nx*lx+ny*ly>0?(glow>.93?2:1):0,key=color+"|"+level+"|"+tint+"|"+(tint?screenLight.name:"");
+  let out=litCache.get(key);
+  if(!out){const f=[.66,.86,1.04,1.2][level],m=[0,.22,.42][tint],base=toRgb(color);
+   out="rgb("+base.map((v,n)=>Math.min(255,Math.round(v*f*(1-m)+screenLight.rgb[n]*m))).join(",")+")";litCache.set(key,out);}
+  return out;
+ }
  function pixelBone(c,a,b,r,paint){
   const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=len?dx/len:0,uy=len?dy/len:1,textured=typeof paint==="function";if(!textured)c.fillStyle=paint;
   for(let y=Math.floor(Math.min(a.y,b.y)-r);y<=Math.ceil(Math.max(a.y,b.y)+r);y++)
    for(let x=Math.floor(Math.min(a.x,b.x)-r);x<=Math.ceil(Math.max(a.x,b.x)+r);x++){
     const rx=x+.5-a.x,ry=y+.5-a.y,u=rx*ux+ry*uy,along=Math.max(0,Math.min(len,u));
-    if(Math.hypot(rx-ux*along,ry-uy*along)>r)continue;
-    if(textured)c.fillStyle=paint(u,rx*-uy+ry*ux,len);
+    const ox=rx-ux*along,oy=ry-uy*along;
+    if(Math.hypot(ox,oy)>r)continue;
+    if(paint!==OUTLINE){
+     const fold=textured?Math.sin(u*1.35)*.22:0;
+     let nx=ox/(r+.35)+ux*fold,ny=oy/(r+.35)+uy*fold;const m=Math.hypot(nx,ny);if(m>1){nx/=m;ny/=m;}
+     c.fillStyle=lit(textured?paint(u,rx*-uy+ry*ux,len):paint,x+.5,y+.5,nx,ny);
+    }
     c.fillRect(x,y,1,1);
    }
  }
@@ -278,7 +306,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
  function drawHead(c,head,style,hijab,blink,look){
   const map=HEADS[style],tone={o:OUTLINE,h:hijab,l:shade(hijab,1.35),s:SKIN,d:SKIN_BACK,e:blink?SKIN_BACK:"#1d2740",c:"#d9907c",m:"#8f4f4f"};
   const ox=Math.round(head.x)-5+look,oy=Math.round(head.y)-5;
-  for(let row=0;row<map.length;row++)for(let n=0;n<11;n++){const key=map[row][n];if(tone[key])px(c,tone[key],ox+n,oy+row,1,1);}
+  for(let row=0;row<map.length;row++)for(let n=0;n<11;n++){const key=map[row][n];if(!tone[key])continue;px(c,key==="o"||key==="e"?tone[key]:lit(tone[key],ox+n,oy+row,(n-5)/6.2,(row-5)/6.2),ox+n,oy+row,1,1);}
  }
  /* Two-bone inverse kinematics: returns [root, middle joint, end]. bend picks the side the elbow or knee points to. */
  function solveLimb(root,target,l1,l2,bend){
@@ -286,44 +314,40 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
   const angle=Math.atan2(dy,dx)+bend*Math.acos((l1*l1+d*d-l2*l2)/(2*l1*d));
   return[root,{x:root.x+Math.cos(angle)*l1,y:root.y+Math.sin(angle)*l1},{x:root.x+dx/raw*d,y:root.y+dy/raw*d}];
  }
- /* Target pose per audit state, relative to the desk cell. lean/head move the spine, hn/hf are near and far hands. */
- function pixelPose(i,state,t){
-  const p={lean:0,nod:0,look:0,hnx:41,hny:40,hfx:43,hfy:39};
-  if(state==="running"){const k=t/85+i;p.lean=3;p.nod=Math.sin(t/240+i)*.8;p.hnx=47+Math.sin(k*.53)*2;p.hny=35-Math.max(0,Math.sin(k))*3;p.hfx=50+Math.cos(k*.47)*2;p.hfy=35-Math.max(0,Math.sin(k+Math.PI))*3;}
-  else if(state==="review"){p.lean=1;p.nod=Math.sin(t/700+i)*.6;p.hnx=38+Math.sin(t/260+i)*.7;p.hny=25;p.hfx=44;p.hfy=36;p.look=1;}
-  else if(state==="done"){const cycle=(t+i*640)%5200;if(cycle<1500){const w=Math.sin(t/110);p.lean=-2;p.hnx=26+w*2;p.hny=9;p.hfx=42-w*2;p.hfy=10;}else{p.lean=-1;}}
-  else{const cycle=(t+i*1370)%9000;if(cycle<1400){p.lean=-3;p.nod=-1;p.hnx=23;p.hny=12;p.hfx=40;p.hfy=11;}else if(cycle>5200&&cycle<6600)p.look=-1;}
-  return p;
+ /* Sprite animation: each state is a loop of frames (8 per second) generated from the skeleton, then cached. */
+ const FRAME_MS=125,LOOPS={running:8,review:12,done:40,standby:72,wave:8};
+ function pixelPose(i,state,p){
+  const q={lean:0,nod:0,look:0,hnx:41,hny:40,hfx:43,hfy:39},w=p*Math.PI*2;
+  if(state==="running"){q.lean=3;q.nod=Math.sin(w)*.8;q.hnx=47+Math.sin(w)*2;q.hny=35-Math.max(0,Math.sin(w*2))*3;q.hfx=50+Math.cos(w)*2;q.hfy=35-Math.max(0,-Math.sin(w*2))*3;}
+  else if(state==="review"){q.lean=1;q.nod=Math.sin(w)*.6;q.hnx=38+Math.sin(w*2)*.7;q.hny=25;q.hfx=44;q.hfy=36;q.look=1;}
+  else if(state==="done"){q.lean=-1;if(p<.3){const s=Math.sin(w*12);q.lean=-2;q.hnx=26+s*2;q.hny=9;q.hfx=42-s*2;q.hfy=10;}}
+  else if(state==="wave"){q.hnx=19+Math.sin(w)*4;q.hny=13;}
+  else{if(p<.16){q.lean=-3;q.nod=-1;q.hnx=23;q.hny=12;q.hfx=40;q.hfy=11;}else if(p>.58&&p<.73)q.look=-1;}
+  return q;
  }
- function drawPixelRig(i,t,x,y){
-  const c=pixelCtx,a=pixelAgents[i],col=pixelColors[i],tex=shirtTextures(col,i%3),covered=i%2===1,goal=pixelPose(i,a.state,t);
-  if(pixelSelected===i&&a.state!=="running"){goal.hnx=19+Math.sin(t/120)*4;goal.hny=13;}
-  /* Blend toward the target pose so a state change moves the joints instead of jumping. */
-  const blend=pixelReduced?1:Math.min(1,Math.max(0,t-(a.poseAt||0))/130);a.poseAt=t;
-  if(!a.pose)a.pose={...goal};else for(const k in goal)a.pose[k]+=(goal[k]-a.pose[k])*blend;
-  const q=a.pose,breath=pixelReduced?0:Math.sin(t/620+i*1.3)*.7,at=(px0,py0)=>({x:x+px0,y:y+py0});
+ function drawPixelRig(c,i,q,anim,x,y){
+  const a=pixelAgents[i],col=pixelColors[i],tex=shirtTextures(col,i%3),covered=i%2===1;
+  const breath=anim.breath,at=(px0,py0)=>({x:x+px0,y:y+py0});
   const hip=at(29,41),neck=at(30+q.lean,27+breath),shoulder=at(30+q.lean*.8,30+breath),head=at(31+q.lean*1.3+q.look,21+breath+q.nod);
   const farLeg=solveLimb(at(31,41),at(45,51),9,10,-1),nearLeg=solveLimb(hip,at(42,52),9,10,-1);
   const farArm=solveLimb({x:shoulder.x+2,y:shoulder.y},at(q.hfx,q.hfy),9,9,1),nearArm=solveLimb(shoulder,at(q.hnx,q.hny),9,9,1);
+  const glowColor={running:"#77e9ff",done:"#70e7b7",review:"#ffad75"}[a.state]||"#57718a";
+  screenLight.x=x+83;screenLight.y=y+20;screenLight.name=glowColor;screenLight.rgb=toRgb(glowColor);
   // chair
   px(c,"#35506c",x+17,y+27,5,17);px(c,"#35506c",x+19,y+43,18,4);px(c,"#22374f",x+27,y+47,3,6);px(c,"#22374f",x+21,y+52,15,2);
   pixelLimb(c,farLeg,2,legFar);pixelLimb(c,farArm,1.7,tex.back);pixelBone(c,farArm[2],farArm[2],1.8,SKIN_BACK);
   pixelLimb(c,[hip,neck],4.4,tex.torso);pixelLimb(c,nearLeg,2.3,legNear);pixelBone(c,nearLeg[2],{x:nearLeg[2].x+4,y:nearLeg[2].y},1.6,OUTLINE);
-  const blink=(Math.floor(t/1800)+i)%5===0&&t%1800<110;
-  drawHead(c,head,covered?1:0,covered?["#3d4f7a","#6b3f66","#2f6b66","#7a5438"][(i>>1)%4]:["#28364b","#3a2a22","#1c2233"][i%3],blink,q.look);
+  drawHead(c,head,covered?1:0,covered?["#3d4f7a","#6b3f66","#2f6b66","#7a5438"][(i>>1)%4]:["#28364b","#3a2a22","#1c2233"][i%3],anim.blink,q.look);
   pixelLimb(c,nearArm,1.9,[tex.upper,tex.fore]);pixelBone(c,nearArm[2],nearArm[2],2,SKIN);
  }
- function drawPixelDesk(i,t){
-  const c=pixelCtx,row=Math.floor(i/4),colN=i%4,x=12+colN*116,y=48+row*78;
-  const a=pixelAgents[i],active=a.state==="running",done=a.state==="done",review=a.state==="review";
-  if(i===pixelSelected){px(c,"#284d69",x-4,y-5,108,68);px(c,"#77e9ff",x-4,y-5,108,2);}
-  // carpet shadow
-  px(c,"#0b1728",x+3,y+53,96,5);
+ function drawPixelDesk(c,i,state,pose,anim){
+  const x=CELL.pad,y=CELL.pad;
+  const active=state==="running",done=state==="done",review=state==="review";
   // monitor and screen
   px(c,"#314b65",x+70,y+10,27,21);px(c,"#071321",x+72,y+12,23,17);
   const screen=active?"#063b48":done?"#073b31":review?"#492d20":"#14283e";
   px(c,screen,x+73,y+13,21,14);
-  if(active){for(let n=0;n<4;n++){const width=4+((Math.floor(t/240)+i*3+n*5)%14);px(c,"#77e9ff",x+74,y+15+n*3,width,1)}}
+  if(active){for(let n=0;n<4;n++){const width=4+((anim.n*3+i*3+n*5)%14);px(c,"#77e9ff",x+74,y+15+n*3,width,1)}}
   else if(done){px(c,"#70e7b7",x+76,y+17,4,2);px(c,"#70e7b7",x+82,y+17,9,1);px(c,"#70e7b7",x+76,y+22,14,1)}
   else if(review){px(c,"#ffad75",x+82,y+16,3,7);px(c,"#ffad75",x+82,y+25,3,1)}
   else{px(c,"#57718a",x+75,y+17,11,1);px(c,"#57718a",x+75,y+21,7,1)}
@@ -332,18 +356,95 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
   px(c,"#4a342e",x+94,y+43,4,11);px(c,"#704c3b",x+43,y+37,58,7);px(c,"#a06b4b",x+43,y+37,58,2);for(let n=0;n<9;n++){px(c,"#5c3d30",x+45+(n*17+i*7)%52,y+39+n%5,4,1);px(c,"#86604a",x+47+(n*11+i*5)%50,y+40+n%4,2,1);}
   px(c,"#a9c3d2",x+46,y+36,16,2);for(let n=0;n<5;n++)px(c,"#55748c",x+48+n*3,y+36,1,1);
   px(c,"#c7dce5",x+65,y+32,5,5);px(c,"#9c6844",x+66,y+33,3,2);
-  drawPixelRig(i,t,x,y);
-  // status beacon
-  const beacon=active?"#77e9ff":done?"#70e7b7":review?"#ffad75":"#8297ad";
-  px(c,beacon,x+3,y+3,4,4);if(active&&Math.floor(t/350)%2===0)px(c,"#b9f6ff",x+2,y+2,6,6);
-  // nameplate
-  c.fillStyle="#d6e8f3";c.font="6px monospace";c.fillText(String(i+1).padStart(2,"0")+" "+pixelNames[i].slice(0,18),x+4,y+62);
-  c.fillStyle=active?"#77e9ff":done?"#70e7b7":review?"#ffad75":"#8da5bb";c.font="bold 6px monospace";
-  c.fillText(active?"RUNNING":done?"COMPLETED":review?"REVIEW":"STANDBY",x+4,y+70);
+  drawPixelRig(c,i,pose,anim,x,y);
+ }
+ /* Light baking: floor glow, projected silhouette shadow, planar reflection and lit character are composed
+    once per frame of the loop and reused. */
+ const STATE_COLOR={running:"#77e9ff",done:"#70e7b7",review:"#ffad75",standby:"#8297ad"};
+ const newCanvas=()=>{const k=document.createElement("canvas");k.width=CELL.w;k.height=CELL.h;return k;};
+ const bakeCache=new Map();
+ let layer=null,silhouette=null;
+ function composeFrame(i,state,pose,anim){
+  layer||=newCanvas();silhouette||=newCanvas();
+  const l=layer.getContext("2d"),m=silhouette.getContext("2d"),out=newCanvas(),c=out.getContext("2d"),floor=CELL.pad+54;
+  l.clearRect(0,0,CELL.w,CELL.h);drawPixelDesk(l,i,state,pose,anim);
+  m.globalCompositeOperation="source-over";m.clearRect(0,0,CELL.w,CELL.h);m.drawImage(layer,0,0);
+  m.globalCompositeOperation="source-in";m.fillStyle="#030814";m.fillRect(0,0,CELL.w,CELL.h);
+  // monitor light pooled on the floor
+  c.fillStyle=STATE_COLOR[state];
+  for(const [rx,ry] of [[40,7],[28,5],[16,3]]){c.globalAlpha=state==="standby"?.025:.06;c.beginPath();c.ellipse(CELL.pad+66,floor,rx,ry,0,0,Math.PI*2);c.fill();}
+  // shadow: silhouette flattened onto the floor, falling away from the monitor
+  c.save();c.globalAlpha=.42;c.setTransform(1,0,.55,.2,-.55*floor,floor*.8);c.drawImage(silhouette,0,0);c.restore();
+  // planar reflection: mirror across the floor line, fading with distance
+  for(let n=0;n<12;n++){c.globalAlpha=.22*(1-n/12);c.drawImage(layer,0,floor-1-n,CELL.w,1,0,floor+n,CELL.w,1);}
+  c.globalAlpha=1;c.drawImage(layer,0,0);
+  px(c,STATE_COLOR[state],CELL.pad+3,CELL.pad+3,4,4);if(state==="running"&&anim.n%4<2)px(c,"#b9f6ff",CELL.pad+2,CELL.pad+2,6,6);
+  return out;
+ }
+ function workstationFrame(i,t){
+  const a=pixelAgents[i],state=STATE_COLOR[a.state]?a.state:"standby";
+  const loop=pixelSelected===i&&state!=="running"?"wave":state;
+  const frames=LOOPS[loop],n=pixelReduced?frames-1:(Math.floor(t/FRAME_MS)+i*7)%frames,p=n/frames;
+  const anim={n,blink:n%24===5,breath:pixelReduced?0:Math.sin(p*Math.PI*2*(loop==="standby"?2:1))*.7};
+  const pose=pixelPose(i,loop,p);
+  if(a.shown!==state){if(a.shown&&!pixelReduced){a.from=a.lastPose;a.changedAt=t;}a.shown=state;for(const key of bakeCache.keys())if(key.startsWith(i+"|"))bakeCache.delete(key);}
+  // short live blend after a state change so joints move instead of jumping
+  if(a.from){const k=(t-a.changedAt)/400;if(k<1){const mix={};for(const key in pose)mix[key]=a.from[key]+(pose[key]-a.from[key])*Math.max(0,k);return composeFrame(i,state,mix,anim);}a.from=null;}
+  a.lastPose=pose;
+  const id=i+"|"+loop+"|"+state+"|"+n;let frame=bakeCache.get(id);
+  if(!frame){frame=composeFrame(i,state,pose,anim);bakeCache.set(id,frame);}
+  return frame;
+ }
+ /* Camera: pinhole-style depth per row (scale + column pitch), pointer parallax per layer, and a focus zoom. */
+ const CELL={pad:6,w:112,h:72};
+ const ROWS=[{y:45,s:.84,pitch:103,par:3},{y:115,s:.96,pitch:110,par:5},{y:194,s:1.08,pitch:117,par:7}];
+ const look={x:0,y:0,tx:0,ty:0},camera={x:PW/2,y:PH/2,z:1,at:0};
+ function deskRect(i){
+  const r=ROWS[Math.floor(i/4)],w=CELL.w*r.s,h=CELL.h*r.s,cx=PW/2+(i%4-1.5)*r.pitch-look.x*r.par;
+  return{x:cx-w/2,y:r.y-look.y*r.par*.35,w,h,s:r.s};
+ }
+ function updateCamera(t){
+  const step=pixelReduced?1:Math.min(1,Math.max(0,t-camera.at)/220);camera.at=t;
+  look.x+=(look.tx-look.x)*step;look.y+=(look.ty-look.y)*step;
+  let goal={x:PW/2,y:PH/2,z:1};
+  if(pixelSelected>=0){const r=deskRect(pixelSelected),z=2;goal={z,x:Math.max(PW/z/2,Math.min(PW-PW/z/2,r.x+r.w/2)),y:Math.max(PH/z/2,Math.min(PH-PH/z/2,r.y+r.h/2+6))};}
+  for(const k of["x","y","z"])camera[k]+=(goal[k]-camera[k])*step;
+ }
+ const toWorld=(sx,sy)=>({x:(sx-PW/2)/camera.z+camera.x,y:(sy-PH/2)/camera.z+camera.y});
+ function deskAt(sx,sy){
+  const p=toWorld(sx,sy);
+  for(let i=11;i>=0;i--){const r=deskRect(i);if(p.x>=r.x+4&&p.x<=r.x+r.w-4&&p.y>=r.y&&p.y<=r.y+r.h+12)return i;}
+  return-1;
+ }
+ /* Depth of field: only while the camera is focused on one desk. Others are softened by row distance.
+    Downscale then upscale with smoothing, which also works where canvas filters are unsupported. */
+ const softCanvas=document.createElement("canvas");
+ function drawDefocused(c,frame,r,i){
+  const distance=Math.abs(Math.floor(i/4)-Math.floor(pixelSelected/4)),div=1.8+distance*.7;
+  softCanvas.width=Math.max(1,Math.round(CELL.w/div));softCanvas.height=Math.max(1,Math.round(CELL.h/div));
+  const m=softCanvas.getContext("2d");m.imageSmoothingEnabled=true;m.drawImage(frame,0,0,softCanvas.width,softCanvas.height);
+  c.imageSmoothingEnabled=true;c.drawImage(softCanvas,r.x,r.y,r.w,r.h);c.imageSmoothingEnabled=false;
+ }
+ function drawWorkstation(i,t){
+  const c=pixelCtx,r=deskRect(i),a=pixelAgents[i];
+  if(i===pixelSelected){px(c,"#284d69",r.x,r.y,Math.round(r.w),Math.round(r.h)+8);px(c,"#77e9ff",r.x,r.y,Math.round(r.w),2);}
+  if(pixelSelected>=0&&i!==pixelSelected){drawDefocused(c,workstationFrame(i,t),r,i);return;}
+  c.drawImage(workstationFrame(i,t),r.x,r.y,r.w,r.h);
+  const ty=r.y+66*r.s;c.fillStyle="rgba(7,14,28,.78)";c.fillRect(r.x+8,ty-3,r.w-16,16);
+  const color=a.state==="running"?"#77e9ff":a.state==="done"?"#70e7b7":a.state==="review"?"#ffad75":"#8da5bb";
+  const label=a.state==="running"?"RUNNING":a.state==="done"?"COMPLETED":a.state==="review"?"REVIEW":"STANDBY";
+  c.textAlign="center";c.font="6px monospace";c.fillStyle="#d6e8f3";c.fillText(String(i+1).padStart(2,"0")+" "+pixelNames[i].slice(0,19),r.x+r.w/2,ty+3);
+  c.font="bold 6px monospace";c.fillStyle=color;c.fillText(label,r.x+r.w/2,ty+10);c.textAlign="start";
  }
  function drawPixelScene(t){
-  if(!pixelCtx)return;drawPixelRoom(t);for(let i=0;i<12;i++)drawPixelDesk(i,t);
-  const c=pixelCtx;c.fillStyle="#8baac2";c.font="7px monospace";c.fillText("12 DESKS  ·  PUBLIC DATA ONLY",14,291);
+  if(!pixelCtx)return;updateCamera(t);
+  const c=pixelCtx,k=RENDER_SCALE*camera.z;
+  c.setTransform(1,0,0,1,0,0);c.fillStyle="#0d1930";c.fillRect(0,0,PW*RENDER_SCALE,PH*RENDER_SCALE);
+  c.setTransform(k,0,0,k,(PW/2-camera.x*camera.z)*RENDER_SCALE,(PH/2-camera.y*camera.z)*RENDER_SCALE);
+  c.imageSmoothingEnabled=false;
+  drawPixelRoom(t);for(let i=0;i<12;i++)if(i!==pixelSelected)drawWorkstation(i,t);
+  if(pixelSelected>=0){c.fillStyle="rgba(5,10,22,"+Math.min(.45,(camera.z-1)*.45).toFixed(3)+")";c.fillRect(-20,-20,PW+40,PH+40);drawWorkstation(pixelSelected,t);}
+  c.fillStyle="#8baac2";c.font="7px monospace";c.fillText("12 DESKS  ·  PUBLIC DATA ONLY",14,291);
   c.fillStyle="#77e9ff";c.fillText("PINTUKU AUDIT LAB",365,291);
  }
  function updatePixelDetail(i){
@@ -356,10 +457,15 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
   txt("#pixel-scene-state",latest?.status==="running"?"AUDIT IN PROGRESS":latest?.status==="failed"?"LAST RUN FAILED":latest?"LAST RUN · "+String(latest.status).toUpperCase():"SYSTEM IDLE");
   updatePixelDetail(pixelSelected);
  }
- function fitPixelCanvas(){if(!pixelCanvas||!pixelCtx)return;pixelCanvas.width=PW;pixelCanvas.height=PH;pixelCanvas.style.width="100%";pixelCanvas.style.height="auto";pixelCanvas.style.maxWidth="960px";pixelCtx.setTransform(1,0,0,1,0,0);pixelCtx.imageSmoothingEnabled=false;drawPixelScene(pixelFrame);}
- if(pixelCanvas){fitPixelCanvas();if("ResizeObserver"in window){const observer=new ResizeObserver(fitPixelCanvas);observer.observe(pixelCanvas.parentElement);}pixelCanvas.addEventListener("click",e=>{const r=pixelCanvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*PW,y=(e.clientY-r.top)/r.height*PH;const col=Math.floor((x-8)/116),row=Math.floor((y-42)/78),idx=row*4+col;pixelSelected=idx>=0&&idx<12&&x>=12+col*116&&x<=108+col*116&&y>=48+row*78&&y<=118+row*78?idx:-1;updatePixelDetail(pixelSelected);drawPixelScene(pixelFrame);});}
+ function fitPixelCanvas(){if(!pixelCanvas||!pixelCtx)return;pixelCanvas.width=PW*RENDER_SCALE;pixelCanvas.height=PH*RENDER_SCALE;pixelCanvas.style.width="100%";pixelCanvas.style.height="auto";pixelCanvas.style.maxWidth="960px";drawPixelScene(pixelFrame);}
+ if(pixelCanvas){fitPixelCanvas();if("ResizeObserver"in window){const observer=new ResizeObserver(fitPixelCanvas);observer.observe(pixelCanvas.parentElement);}pixelCanvas.addEventListener("click",e=>{const r=pixelCanvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*PW,y=(e.clientY-r.top)/r.height*PH;const hit=deskAt(x,y);pixelSelected=hit===pixelSelected?-1:hit;updatePixelDetail(pixelSelected);drawPixelScene(pixelFrame);});}
  
- function pixelLoop(t){pixelFrame=t;if(!pixelReduced)drawPixelScene(t);pixelRaf=requestAnimationFrame(pixelLoop);}
+ function pixelLoop(t){pixelFrame=t;if(!pixelReduced&&t-pixelLastDraw>=50){pixelLastDraw=t;drawPixelScene(t);}pixelRaf=requestAnimationFrame(pixelLoop);}
+ if(pixelCanvas){
+  pixelCanvas.addEventListener("pointermove",e=>{if(pixelReduced||e.pointerType==="touch")return;const r=pixelCanvas.getBoundingClientRect();look.tx=(e.clientX-r.left)/r.width*2-1;look.ty=(e.clientY-r.top)/r.height*2-1;});
+  pixelCanvas.addEventListener("pointerleave",()=>{look.tx=0;look.ty=0;});
+  pixelCanvas.addEventListener("keydown",e=>{const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:4,ArrowUp:-4}[e.key];if(step){e.preventDefault();pixelSelected=pixelSelected<0?0:(pixelSelected+step+12)%12;}else if(e.key==="Escape"&&pixelSelected>=0){e.stopPropagation();pixelSelected=-1;}else return;updatePixelDetail(pixelSelected);drawPixelScene(pixelFrame);});
+ }
  if(pixelCanvas){drawPixelScene(0);if(!pixelReduced)pixelRaf=requestAnimationFrame(pixelLoop);document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(pixelRaf)}else if(!pixelReduced)pixelRaf=requestAnimationFrame(pixelLoop);});}
  let auditRunning=false,shiftIndex=0;
  // Dashboard shell: setiap menu menampilkan satu workspace, bukan anchor panjang.
