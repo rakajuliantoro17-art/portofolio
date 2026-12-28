@@ -217,12 +217,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
  ];
  const pixelAgents=Array.from({length:12},(_,i)=>({key:["frontend","routes","identity","privacy","security","accessibility","supply","reporter","performance","api","quality","chief"][i],state:"standby",progress:0,summary:"Belum ada hasil audit.",selected:false}));
  let pixelSelected=-1,pixelFrame=0,pixelRaf=0,pixelLastDraw=0;
+ const pixelReduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
  const px=(c,color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)};
  function drawPixelRoom(t){
   const c=pixelCtx;if(!c)return;
   px(c,"#0d1930",0,0,PW,PH);px(c,"#172b45",0,0,PW,38);px(c,"#29425d",0,36,PW,3);
   // tiled floor
-  for(let y=39;y<PH;y+=16)for(let x=((y/16)%2?0:16);x<PW;x+=32){px(c,"#182c43",x,y,16,16);px(c,"#1b3049",x+1,y+1,14,14);}
+  for(let y=39;y<PH;y+=16)for(let x=(Math.floor((y-39)/16)%2?0:16);x<PW;x+=32){px(c,"#182c43",x,y,16,16);px(c,"#1b3049",x+1,y+1,14,14);}
   // panoramic windows and night skyline
   px(c,"#6ab4d2",16,7,92,24);px(c,"#b7e9f7",19,10,86,18);px(c,"#8ac9e2",20,11,84,16);
   px(c,"#315d7b",20,26,84,2);[0,1,2,3,4,5,6,7].forEach(i=>{const h=[8,14,10,18,12,16,9,13][i];px(c,"#254562",22+i*10,28-h,8,h);if(i%2===0)px(c,"#f6d58a",24+i*10,30-h,2,2)});
@@ -241,37 +242,100 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
   // soft light strips
   px(c,"#4d8ca9",130,37,220,1);px(c,"#2d5977",136,39,208,1);
  }
+ /* 2D skeleton rig, rasterised on the integer pixel grid so limbs stay crisp (no canvas rotation). */
+ const OUTLINE="#0b1220",SKIN="#e7b58f",SKIN_BACK="#c99372",HAIR="#28364b";
+ function pixelBone(c,a,b,r,paint){
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=len?dx/len:0,uy=len?dy/len:1,textured=typeof paint==="function";if(!textured)c.fillStyle=paint;
+  for(let y=Math.floor(Math.min(a.y,b.y)-r);y<=Math.ceil(Math.max(a.y,b.y)+r);y++)
+   for(let x=Math.floor(Math.min(a.x,b.x)-r);x<=Math.ceil(Math.max(a.x,b.x)+r);x++){
+    const rx=x+.5-a.x,ry=y+.5-a.y,u=rx*ux+ry*uy,along=Math.max(0,Math.min(len,u));
+    if(Math.hypot(rx-ux*along,ry-uy*along)>r)continue;
+    if(textured)c.fillStyle=paint(u,rx*-uy+ry*ux,len);
+    c.fillRect(x,y,1,1);
+   }
+ }
+ const pixelLimb=(c,joints,r,paints)=>{for(let n=1;n<joints.length;n++)pixelBone(c,joints[n-1],joints[n],r+1,OUTLINE);for(let n=1;n<joints.length;n++)pixelBone(c,joints[n-1],joints[n],r,Array.isArray(paints)?paints[n-1]:paints);};
+ const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16),ch=s=>Math.max(0,Math.min(255,Math.round(((n>>s)&255)*f)));return"rgb("+ch(16)+","+ch(8)+","+ch(0)+")";};
+ /* Procedural textures, sampled in bone space so the fabric bends with the skeleton. */
+ function shirtTextures(col,style){
+  const dark=shade(col,.72),light=shade(col,1.22),mid=shade(col,.86);
+  const weave=(u,v)=>{const m=Math.floor(u),n=Math.floor(v+8);
+   if(style===0)return(m%4===0&&n%4===0)||(m%4===2&&n%4===2)?light:col;      /* dotted batik */
+   if(style===1)return n%3===0?mid:col;                                      /* pinstripe */
+   return(Math.floor(m/2)+Math.floor(n/2))%2?col:mid;};                      /* check */
+  return{
+   torso:(u,v,len)=>v>2.2?dark:u>len-1&&v<0?"#eef5fa":Math.abs(v+1)<.6&&u>1&&Math.floor(u)%3===0?"#eef5fa":u<1.2?"#20293d":weave(u,v),
+   upper:(u,v)=>v>.8?dark:weave(u,v),
+   fore:(u,v,len)=>u>len-1.6?"#eef5fa":v>.8?dark:weave(u,v),
+   back:(u,v)=>v>.6?shade(col,.45):shade(col,.6)};
+ }
+ const trousers=base=>(u,v,len)=>v>1?shade(base,.68):Math.abs(v)<.45?shade(base,1.3):u>len-1.5?shade(base,.55):base;
+ const legNear=trousers("#35476a"),legFar=trousers("#232f47");
+ /* Head bitmaps, 11x11, facing right. o outline, h hair or hijab, l highlight, s skin, d skin shade, e eye, c cheek, m mouth. */
+ const HEADS=[
+  ["...ooooo...",".oohhhhhoo.",".ohhlllhhho","ohhhhhhhhho","ohhhhsssssso","ohhhssssesso","ohhhdssssso",".ohodsscsso.",".oo.odssmo.","....odsssoo.","....ooooo.."],
+  ["...ooooo...",".oohhhhhoo.",".ohhlllhhoo","ohhllhhhhhho","ohhhhhsssso","ohhdsssseso","ohhdsssssso","ohhhdsscsso","ohhhhdssmo.",".ohhhhhhho.","..ooooooo.."]];
+ function drawHead(c,head,style,hijab,blink,look){
+  const map=HEADS[style],tone={o:OUTLINE,h:hijab,l:shade(hijab,1.35),s:SKIN,d:SKIN_BACK,e:blink?SKIN_BACK:"#1d2740",c:"#d9907c",m:"#8f4f4f"};
+  const ox=Math.round(head.x)-5+look,oy=Math.round(head.y)-5;
+  for(let row=0;row<map.length;row++)for(let n=0;n<11;n++){const key=map[row][n];if(tone[key])px(c,tone[key],ox+n,oy+row,1,1);}
+ }
+ /* Two-bone inverse kinematics: returns [root, middle joint, end]. bend picks the side the elbow or knee points to. */
+ function solveLimb(root,target,l1,l2,bend){
+  let dx=target.x-root.x,dy=target.y-root.y;const raw=Math.hypot(dx,dy)||1,d=Math.max(Math.abs(l1-l2)+.01,Math.min(l1+l2-.01,raw));
+  const angle=Math.atan2(dy,dx)+bend*Math.acos((l1*l1+d*d-l2*l2)/(2*l1*d));
+  return[root,{x:root.x+Math.cos(angle)*l1,y:root.y+Math.sin(angle)*l1},{x:root.x+dx/raw*d,y:root.y+dy/raw*d}];
+ }
+ /* Target pose per audit state, relative to the desk cell. lean/head move the spine, hn/hf are near and far hands. */
+ function pixelPose(i,state,t){
+  const p={lean:0,nod:0,look:0,hnx:41,hny:40,hfx:43,hfy:39};
+  if(state==="running"){const k=t/85+i;p.lean=3;p.nod=Math.sin(t/240+i)*.8;p.hnx=47+Math.sin(k*.53)*2;p.hny=35-Math.max(0,Math.sin(k))*3;p.hfx=50+Math.cos(k*.47)*2;p.hfy=35-Math.max(0,Math.sin(k+Math.PI))*3;}
+  else if(state==="review"){p.lean=1;p.nod=Math.sin(t/700+i)*.6;p.hnx=38+Math.sin(t/260+i)*.7;p.hny=25;p.hfx=44;p.hfy=36;p.look=1;}
+  else if(state==="done"){const cycle=(t+i*640)%5200;if(cycle<1500){const w=Math.sin(t/110);p.lean=-2;p.hnx=26+w*2;p.hny=9;p.hfx=42-w*2;p.hfy=10;}else{p.lean=-1;}}
+  else{const cycle=(t+i*1370)%9000;if(cycle<1400){p.lean=-3;p.nod=-1;p.hnx=23;p.hny=12;p.hfx=40;p.hfy=11;}else if(cycle>5200&&cycle<6600)p.look=-1;}
+  return p;
+ }
+ function drawPixelRig(i,t,x,y){
+  const c=pixelCtx,a=pixelAgents[i],col=pixelColors[i],tex=shirtTextures(col,i%3),covered=i%2===1,goal=pixelPose(i,a.state,t);
+  if(pixelSelected===i&&a.state!=="running"){goal.hnx=19+Math.sin(t/120)*4;goal.hny=13;}
+  /* Blend toward the target pose so a state change moves the joints instead of jumping. */
+  const blend=pixelReduced?1:Math.min(1,Math.max(0,t-(a.poseAt||0))/130);a.poseAt=t;
+  if(!a.pose)a.pose={...goal};else for(const k in goal)a.pose[k]+=(goal[k]-a.pose[k])*blend;
+  const q=a.pose,breath=pixelReduced?0:Math.sin(t/620+i*1.3)*.7,at=(px0,py0)=>({x:x+px0,y:y+py0});
+  const hip=at(29,41),neck=at(30+q.lean,27+breath),shoulder=at(30+q.lean*.8,30+breath),head=at(31+q.lean*1.3+q.look,21+breath+q.nod);
+  const farLeg=solveLimb(at(31,41),at(45,51),9,10,-1),nearLeg=solveLimb(hip,at(42,52),9,10,-1);
+  const farArm=solveLimb({x:shoulder.x+2,y:shoulder.y},at(q.hfx,q.hfy),9,9,1),nearArm=solveLimb(shoulder,at(q.hnx,q.hny),9,9,1);
+  // chair
+  px(c,"#35506c",x+17,y+27,5,17);px(c,"#35506c",x+19,y+43,18,4);px(c,"#22374f",x+27,y+47,3,6);px(c,"#22374f",x+21,y+52,15,2);
+  pixelLimb(c,farLeg,2,legFar);pixelLimb(c,farArm,1.7,tex.back);pixelBone(c,farArm[2],farArm[2],1.8,SKIN_BACK);
+  pixelLimb(c,[hip,neck],4.4,tex.torso);pixelLimb(c,nearLeg,2.3,legNear);pixelBone(c,nearLeg[2],{x:nearLeg[2].x+4,y:nearLeg[2].y},1.6,OUTLINE);
+  const blink=(Math.floor(t/1800)+i)%5===0&&t%1800<110;
+  drawHead(c,head,covered?1:0,covered?["#3d4f7a","#6b3f66","#2f6b66","#7a5438"][(i>>1)%4]:["#28364b","#3a2a22","#1c2233"][i%3],blink,q.look);
+  pixelLimb(c,nearArm,1.9,[tex.upper,tex.fore]);pixelBone(c,nearArm[2],nearArm[2],2,SKIN);
+ }
  function drawPixelDesk(i,t){
-  const c=pixelCtx,col=pixelColors[i],row=Math.floor(i/4),colN=i%4,x=12+colN*116,y=48+row*78;
+  const c=pixelCtx,row=Math.floor(i/4),colN=i%4,x=12+colN*116,y=48+row*78;
   const a=pixelAgents[i],active=a.state==="running",done=a.state==="done",review=a.state==="review";
   if(i===pixelSelected){px(c,"#284d69",x-4,y-5,108,68);px(c,"#77e9ff",x-4,y-5,108,2);}
   // carpet shadow
   px(c,"#0b1728",x+3,y+53,96,5);
   // monitor and screen
-  px(c,"#314b65",x+67,y+11,27,19);px(c,"#071321",x+69,y+13,23,15);
+  px(c,"#314b65",x+70,y+10,27,21);px(c,"#071321",x+72,y+12,23,17);
   const screen=active?"#063b48":done?"#073b31":review?"#492d20":"#14283e";
-  px(c,screen,x+70,y+14,21,12);
-  if(active){for(let n=0;n<4;n++){const width=4+((Math.floor(t/240)+i*3+n*5)%14);px(c,"#77e9ff",x+71,y+15+n*3,width,1)}}
-  else if(done){px(c,"#70e7b7",x+73,y+17,4,2);px(c,"#70e7b7",x+79,y+17,9,1);px(c,"#70e7b7",x+73,y+22,14,1)}
-  else if(review){px(c,"#ffad75",x+79,y+16,3,7);px(c,"#ffad75",x+79,y+25,3,1)}
-  else{px(c,"#57718a",x+72,y+17,11,1);px(c,"#57718a",x+72,y+21,7,1)}
-  px(c,"#5d7890",x+79,y+30,3,4);px(c,"#405b74",x+73,y+34,15,2);
+  px(c,screen,x+73,y+13,21,14);
+  if(active){for(let n=0;n<4;n++){const width=4+((Math.floor(t/240)+i*3+n*5)%14);px(c,"#77e9ff",x+74,y+15+n*3,width,1)}}
+  else if(done){px(c,"#70e7b7",x+76,y+17,4,2);px(c,"#70e7b7",x+82,y+17,9,1);px(c,"#70e7b7",x+76,y+22,14,1)}
+  else if(review){px(c,"#ffad75",x+82,y+16,3,7);px(c,"#ffad75",x+82,y+25,3,1)}
+  else{px(c,"#57718a",x+75,y+17,11,1);px(c,"#57718a",x+75,y+21,7,1)}
+  px(c,"#5d7890",x+82,y+31,3,4);px(c,"#405b74",x+76,y+35,15,2);
   // desk surface, keyboard, mug
-  px(c,"#704c3b",x+7,y+39,91,7);px(c,"#a06b4b",x+7,y+39,91,2);px(c,"#4a342e",x+11,y+46,4,8);px(c,"#4a342e",x+88,y+46,4,8);
-  px(c,"#a9c3d2",x+65,y+40,18,2);for(let n=0;n<5;n++)px(c,"#55748c",x+67+n*3,y+41,1,1);
-  px(c,"#c7dce5",x+15,y+40,5,5);px(c,"#9c6844",x+16,y+41,3,2);
-  // character sprite (12x24, nearest-neighbor pixel style)
-  const bob=active?Math.round(Math.sin(t/95+i)*2):Math.round(Math.sin(t/650+i*1.3));
-  const cx=x+35,cy=y+12+bob,blink=((Math.floor(t/1800)+i)%5===0 && t%1800<100);
-  px(c,"#1b2537",cx+2,cy,11,4);px(c,"#28364b",cx,cy+3,14,3);
-  px(c,"#e7b58f",cx+2,cy+6,10,8);px(c,"#273248",cx+3,cy+8,2,2);px(c,"#273248",cx+9,cy+8,2,blink?0:2);px(c,"#9b5b59",cx+6,cy+12,3,1);
-  px(c,col,cx+1,cy+14,12,8);px(c,"#e8c8a7",cx+5,cy+14,3,3);
-  if(active){const k=Math.floor(t/90+i)%2;px(c,col,cx-2,cy+16,3,5+k);px(c,col,cx+13,cy+16,3,5+(1-k));}
-  else{px(c,col,cx-1,cy+16,2,5);px(c,col,cx+13,cy+16,2,5);}
-  px(c,"#1b2537",cx+3,cy+22,3,3);px(c,"#1b2537",cx+9,cy+22,3,3);
+  px(c,"#4a342e",x+94,y+43,4,11);px(c,"#704c3b",x+43,y+37,58,7);px(c,"#a06b4b",x+43,y+37,58,2);for(let n=0;n<9;n++){px(c,"#5c3d30",x+45+(n*17+i*7)%52,y+39+n%5,4,1);px(c,"#86604a",x+47+(n*11+i*5)%50,y+40+n%4,2,1);}
+  px(c,"#a9c3d2",x+46,y+36,16,2);for(let n=0;n<5;n++)px(c,"#55748c",x+48+n*3,y+36,1,1);
+  px(c,"#c7dce5",x+65,y+32,5,5);px(c,"#9c6844",x+66,y+33,3,2);
+  drawPixelRig(i,t,x,y);
   // status beacon
   const beacon=active?"#77e9ff":done?"#70e7b7":review?"#ffad75":"#8297ad";
-  px(c,beacon,x+5,y+5,4,4);if(active&&Math.floor(t/350)%2===0)px(c,"#b9f6ff",x+4,y+4,6,6);
+  px(c,beacon,x+3,y+3,4,4);if(active&&Math.floor(t/350)%2===0)px(c,"#b9f6ff",x+2,y+2,6,6);
   // nameplate
   c.fillStyle="#d6e8f3";c.font="6px monospace";c.fillText(String(i+1).padStart(2,"0")+" "+pixelNames[i].slice(0,18),x+4,y+62);
   c.fillStyle=active?"#77e9ff":done?"#70e7b7":review?"#ffad75":"#8da5bb";c.font="bold 6px monospace";
@@ -294,7 +358,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
  }
  function fitPixelCanvas(){if(!pixelCanvas||!pixelCtx)return;pixelCanvas.width=PW;pixelCanvas.height=PH;pixelCanvas.style.width="100%";pixelCanvas.style.height="auto";pixelCanvas.style.maxWidth="960px";pixelCtx.setTransform(1,0,0,1,0,0);pixelCtx.imageSmoothingEnabled=false;drawPixelScene(pixelFrame);}
  if(pixelCanvas){fitPixelCanvas();if("ResizeObserver"in window){const observer=new ResizeObserver(fitPixelCanvas);observer.observe(pixelCanvas.parentElement);}pixelCanvas.addEventListener("click",e=>{const r=pixelCanvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*PW,y=(e.clientY-r.top)/r.height*PH;const col=Math.floor((x-8)/116),row=Math.floor((y-42)/78),idx=row*4+col;pixelSelected=idx>=0&&idx<12&&x>=12+col*116&&x<=108+col*116&&y>=48+row*78&&y<=118+row*78?idx:-1;updatePixelDetail(pixelSelected);drawPixelScene(pixelFrame);});}
- const pixelReduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+ 
  function pixelLoop(t){pixelFrame=t;if(!pixelReduced)drawPixelScene(t);pixelRaf=requestAnimationFrame(pixelLoop);}
  if(pixelCanvas){drawPixelScene(0);if(!pixelReduced)pixelRaf=requestAnimationFrame(pixelLoop);document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(pixelRaf)}else if(!pixelReduced)pixelRaf=requestAnimationFrame(pixelLoop);});}
  let auditRunning=false,shiftIndex=0;
