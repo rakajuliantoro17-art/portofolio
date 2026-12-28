@@ -154,6 +154,14 @@ function runAgents(snapshot:Awaited<ReturnType<typeof getRepoSnapshot>>,live:{ok
  execute("reporter",f=>{const docs=snapshot.paths.filter(p=>/^docs\/.*\.md$/i.test(p));if(docs.length<3)f.push({severity:"info",category:"documentation",title:"Dokumentasi teknis terbatas",description:"Kurang dari tiga dokumen Markdown di folder docs terdeteksi.",recommendation:"Dokumentasikan arsitektur, API, operasi, dan pemulihan."});return docs.length+" dokumen teknis terdeteksi; metadata audit disimpan tanpa payload privat.";});
  return out;
 }
+/* Public-safe failure cause: only known messages are passed through, never raw internal errors. */
+function failureReason(e:unknown):string{
+ const name=e instanceof Error?e.name:"",message=e instanceof Error?e.message:"";
+ if(/^GitHub [A-Za-z ]+ unavailable \(\d{3}\)$/.test(message))return message;
+ if(name==="AbortError"||name==="TimeoutError")return"Batas waktu permintaan ke sumber terlampaui";
+ if(message.startsWith("D1_"))return"Kesalahan database";
+ return"Kesalahan lain"+(name?" ("+name+")":"");
+}
 async function runAudit(env:Env,source:"cron"|"manual"){
  const active=await env.DB.prepare("SELECT id FROM audit_runs WHERE status='running' ORDER BY started_at DESC LIMIT 1").first<{id:string}>();
  if(active)return{skipped:true,reason:"Audit lain sedang berjalan.",runId:active.id};
@@ -168,7 +176,7 @@ async function runAudit(env:Env,source:"cron"|"manual"){
   for(const a of agents)batch.push(env.DB.prepare("INSERT INTO audit_agents (id,run_id,agent_key,agent_name,state,score,findings_count,started_at,finished_at,summary,details_json) VALUES (?,?,?,?,?,?,?,?,?,?,?)").bind(uid(),runId,a.id,a.name,a.state,a.score,a.findings.length,a.startedAt,a.finishedAt,a.summary,JSON.stringify({role:a.role})));
   for(const f of findings)batch.push(env.DB.prepare("INSERT INTO audit_findings (id,run_id,agent_key,severity,category,title,description,evidence,recommendation,source_path,line_number) VALUES (?,?,?,?,?,?,?,?,?,?,?)").bind(uid(),runId,f.agentKey,f.severity,f.category,f.title,f.description,f.evidence||null,f.recommendation,f.sourcePath||null,f.lineNumber||null));
   await env.DB.batch(batch);return{runId,summary};
- }catch(e){await env.DB.prepare("UPDATE audit_runs SET finished_at=?,status='failed',summary_json=? WHERE id=?").bind(now(),JSON.stringify({error:"Audit runner gagal. Periksa ketersediaan GitHub/portal dan ulangi."}),runId).run();throw e;}
+ }catch(e){await env.DB.prepare("UPDATE audit_runs SET finished_at=?,status='failed',summary_json=? WHERE id=?").bind(now(),JSON.stringify({error:"Audit runner gagal. Periksa ketersediaan GitHub/portal dan ulangi.",reason:failureReason(e)}),runId).run();throw e;}
 }
 async function statusResponse(env:Env){
  const [latest,lastSuccessful,regulationRows,regulatoryScan]=await Promise.all([
