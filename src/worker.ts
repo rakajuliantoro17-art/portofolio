@@ -187,19 +187,21 @@ async function statusResponse(env:Env){
   env.DB.prepare("SELECT id,started_at,finished_at,status,target_url,repo_commit,summary_json,duration_ms FROM audit_runs ORDER BY started_at DESC LIMIT 1").first<any>(),
   env.DB.prepare("SELECT id,started_at,finished_at,status,target_url,repo_commit,summary_json,duration_ms FROM audit_runs WHERE status='completed' ORDER BY started_at DESC LIMIT 1").first<any>(),
   env.DB.prepare("SELECT id,source_key,source_label,title,url,source_url,published_at,discovered_at,doc_type,topic,priority,summary,recommended_action,owner_unit,status,fingerprint FROM regulatory_items ORDER BY discovered_at DESC LIMIT 60").all(),
-  env.DB.prepare("SELECT id,started_at,finished_at,status,source_count,results_json FROM regulatory_scans ORDER BY started_at DESC LIMIT 1").first<any>()
- ]);
- if(!latest&&!lastSuccessful)return Response.json({ok:true,latest:null,lastSuccessful:null,display:null,agents:[],findings:[],history:[],kpis:[],insights:[],regulations:regulationRows.results,regulatoryScan:regulatoryScan?{...regulatoryScan,results_json:regulatoryScan.results_json?JSON.parse(regulatoryScan.results_json):[]}:null},{headers:{"Cache-Control":"no-store"}});
- const display=latest&&(latest.status==="completed"||latest.status==="warning")?latest:(lastSuccessful||latest);
- const [agents,findings,history,kpiRows,insightRows]=await Promise.all([
-  env.DB.prepare("SELECT agent_key,agent_name,state,score,findings_count,started_at,finished_at,summary FROM audit_agents WHERE run_id=? ORDER BY rowid").bind(display.id).all(),
-  env.DB.prepare("SELECT id,agent_key,severity,category,title,description,evidence,recommendation,source_path,line_number FROM audit_findings WHERE run_id=? ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,created_at DESC LIMIT 100").bind(display.id).all(),
-  env.DB.prepare("SELECT id,started_at,finished_at,status,summary_json,duration_ms FROM audit_runs ORDER BY started_at DESC LIMIT 8").all(),
+  env.DB.prepare("SELECT id,started_at,finished_at,status,source_count,results_json FROM regulatory_scans ORDER BY started_at DESC LIMIT 1").first<any>(),
   env.DB.prepare("SELECT s.module_key,s.source_label,s.source_url,s.captured_at,s.status,s.metrics_json,s.note FROM kpi_snapshots s JOIN (SELECT module_key,MAX(captured_at) AS captured_at FROM kpi_snapshots GROUP BY module_key) latest ON latest.module_key=s.module_key AND latest.captured_at=s.captured_at ORDER BY s.module_key").all(),
   env.DB.prepare("SELECT id,module_key,created_at,priority,title,message,evidence_json,mode,source_url FROM agent_insights ORDER BY created_at DESC LIMIT 12").all()
  ]);
+ const kpis=kpiRows.results.map((x:any)=>({...x,metrics:x.metrics_json?JSON.parse(x.metrics_json):null}));
+ const insights=insightRows.results.map((x:any)=>({...x,evidence:x.evidence_json?JSON.parse(x.evidence_json):null}));
+ if(!latest&&!lastSuccessful)return Response.json({ok:true,latest:null,lastSuccessful:null,display:null,agents:[],findings:[],history:[],kpis,insights,regulations:regulationRows.results,regulatoryScan:regulatoryScan?{...regulatoryScan,results_json:regulatoryScan.results_json?JSON.parse(regulatoryScan.results_json):[]}:null},{headers:{"Cache-Control":"no-store"}});
+ const display=latest&&(latest.status==="completed"||latest.status==="warning")?latest:(lastSuccessful||latest);
+ const [agents,findings,history]=await Promise.all([
+  env.DB.prepare("SELECT agent_key,agent_name,state,score,findings_count,started_at,finished_at,summary FROM audit_agents WHERE run_id=? ORDER BY rowid").bind(display.id).all(),
+  env.DB.prepare("SELECT id,agent_key,severity,category,title,description,evidence,recommendation,source_path,line_number FROM audit_findings WHERE run_id=? ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,created_at DESC LIMIT 100").bind(display.id).all(),
+  env.DB.prepare("SELECT id,started_at,finished_at,status,summary_json,duration_ms FROM audit_runs ORDER BY started_at DESC LIMIT 8").all()
+ ]);
  const normalized=(r:any)=>r?{...r,summary:r.summary_json?JSON.parse(r.summary_json):null}:null;
- return Response.json({ok:true,latest:normalized(latest),lastSuccessful:normalized(lastSuccessful),display:normalized(display),agents:agents.results,findings:findings.results.map((x:any)=>({...x,evidence:null,source_path:null,line_number:null})),history:history.results.map(normalized),kpis:kpiRows.results.map((x:any)=>({...x,metrics:x.metrics_json?JSON.parse(x.metrics_json):null})),insights:insightRows.results.map((x:any)=>({...x,evidence:x.evidence_json?JSON.parse(x.evidence_json):null})),regulations:regulationRows.results,regulatoryScan:regulatoryScan?{...regulatoryScan,results_json:regulatoryScan.results_json?JSON.parse(regulatoryScan.results_json):[]}:null},{headers:{"Cache-Control":"no-store, max-age=0"}});
+ return Response.json({ok:true,latest:normalized(latest),lastSuccessful:normalized(lastSuccessful),display:normalized(display),agents:agents.results,findings:findings.results.map((x:any)=>({...x,evidence:null,source_path:null,line_number:null})),history:history.results.map(normalized),kpis,insights,regulations:regulationRows.results,regulatoryScan:regulatoryScan?{...regulatoryScan,results_json:regulatoryScan.results_json?JSON.parse(regulatoryScan.results_json):[]}:null},{headers:{"Cache-Control":"no-store, max-age=0"}});
 }
 export default{
  async fetch(request:Request,env:Env):Promise<Response>{
