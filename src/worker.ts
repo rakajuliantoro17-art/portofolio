@@ -72,8 +72,8 @@ const KPI_SOURCES=[
 {key:"kesiswaan_visits",moduleKey:"kesiswaan",label:"Kesiswaan · statistik kunjungan publik",url:TARGET+"/api/kesiswaan?op=stats",kind:"visits"},
 {key:"kesiswaan_public",moduleKey:"kesiswaan",label:"Kesiswaan · KPI agregat publik",url:TARGET+"/api/kesiswaan?op=dashboard&periode=tahun",kind:"kesiswaan"},
 {key:"sarpras_public",moduleKey:"sarpras",label:"SARPRASIN · ringkasan publik terverifikasi",url:TARGET+"/api/sarpras-data?op=public-summary",kind:"sarpras"},
-{key:"tu_public",moduleKey:"tu",label:"Tata Usaha · KPI publik",url:null,kind:"not_published",note:"Belum ada endpoint KPI agregat publik yang disetujui. Endpoint TU yang ditemukan memerlukan autentikasi dan peran."},
-{key:"humas_public",moduleKey:"humas",label:"HUMAS · KPI publik",url:null,kind:"not_published",note:"Belum ada endpoint KPI agregat publik yang disetujui. Dashboard HUMAS yang ditemukan memerlukan autentikasi dan peran."}
+{key:"tu_public",moduleKey:"tu",label:"Tata Usaha · KPI publik",url:TARGET,kind:"not_published",note:"Belum ada endpoint KPI agregat publik yang disetujui. Endpoint TU yang ditemukan memerlukan autentikasi dan peran."},
+{key:"humas_public",moduleKey:"humas",label:"HUMAS · KPI publik",url:TARGET,kind:"not_published",note:"Belum ada endpoint KPI agregat publik yang disetujui. Dashboard HUMAS yang ditemukan memerlukan autentikasi dan peran."}
 ];
 function numeric(value:any):number{const n=Number(value);return Number.isFinite(n)?n:0;}
 function normalizeKpi(source:any,payload:any):any{
