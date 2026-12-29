@@ -183,7 +183,7 @@ async function runAudit(env:Env,source:"cron"|"manual"){
  }catch(e){await env.DB.prepare("UPDATE audit_runs SET finished_at=?,status='failed',summary_json=? WHERE id=?").bind(now(),JSON.stringify({error:"Audit runner gagal. Periksa ketersediaan GitHub/portal dan ulangi.",reason:failureReason(e)}),runId).run();throw e;}
 }
 async function statusResponse(env:Env){
- const [latest,lastSuccessful,regulationRows,regulatoryScan]=await Promise.all([
+ const [latest,lastSuccessful,regulationRows,regulatoryScan,kpiRows,insightRows]=await Promise.all([
   env.DB.prepare("SELECT id,started_at,finished_at,status,target_url,repo_commit,summary_json,duration_ms FROM audit_runs ORDER BY started_at DESC LIMIT 1").first<any>(),
   env.DB.prepare("SELECT id,started_at,finished_at,status,target_url,repo_commit,summary_json,duration_ms FROM audit_runs WHERE status='completed' ORDER BY started_at DESC LIMIT 1").first<any>(),
   env.DB.prepare("SELECT id,source_key,source_label,title,url,source_url,published_at,discovered_at,doc_type,topic,priority,summary,recommended_action,owner_unit,status,fingerprint FROM regulatory_items ORDER BY discovered_at DESC LIMIT 60").all(),
