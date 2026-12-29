@@ -68,10 +68,12 @@ for(const x of REG_SEEDS)await saveReg(env,{...x,sourceKey:"verified_baseline",s
 const errors=results.filter(x=>x.status==="error").length,finished=now(),status=errors===results.length?"failed":errors?"partial":"completed";await env.DB.prepare("UPDATE regulatory_scans SET finished_at=?,status=?,results_json=? WHERE id=?").bind(finished,status,JSON.stringify(results),id).run();return{scanId:id,startedAt:started,finishedAt:finished,status,results};}
 
 const KPI_SOURCES=[
-{key:"academic_visits",label:"Akademik · statistik kunjungan",url:TARGET+"/api/akademik?op=stats",kind:"visits"},
-{key:"kesiswaan_visits",label:"Kesiswaan · statistik kunjungan",url:TARGET+"/api/kesiswaan?op=stats",kind:"visits"},
-{key:"kesiswaan_public",label:"Kesiswaan · KPI agregat publik",url:TARGET+"/api/kesiswaan?op=dashboard&periode=tahun",kind:"kesiswaan"},
-{key:"sarpras_public",label:"Sarpras · ringkasan publik terverifikasi",url:TARGET+"/api/sarpras-data?op=public-summary",kind:"sarpras"}
+{key:"academic_visits",moduleKey:"akademik",label:"Akademik · statistik kunjungan publik",url:TARGET+"/api/akademik?op=stats",kind:"visits"},
+{key:"kesiswaan_visits",moduleKey:"kesiswaan",label:"Kesiswaan · statistik kunjungan publik",url:TARGET+"/api/kesiswaan?op=stats",kind:"visits"},
+{key:"kesiswaan_public",moduleKey:"kesiswaan",label:"Kesiswaan · KPI agregat publik",url:TARGET+"/api/kesiswaan?op=dashboard&periode=tahun",kind:"kesiswaan"},
+{key:"sarpras_public",moduleKey:"sarpras",label:"SARPRASIN · ringkasan publik terverifikasi",url:TARGET+"/api/sarpras-data?op=public-summary",kind:"sarpras"},
+{key:"tu_public",moduleKey:"tu",label:"Tata Usaha · KPI publik",url:null,kind:"not_published",note:"Belum ada endpoint KPI agregat publik yang disetujui. Endpoint TU yang ditemukan memerlukan autentikasi dan peran."},
+{key:"humas_public",moduleKey:"humas",label:"HUMAS · KPI publik",url:null,kind:"not_published",note:"Belum ada endpoint KPI agregat publik yang disetujui. Dashboard HUMAS yang ditemukan memerlukan autentikasi dan peran."}
 ];
 function numeric(value:any):number{const n=Number(value);return Number.isFinite(n)?n:0;}
 function normalizeKpi(source:any,payload:any):any{
@@ -91,11 +93,13 @@ if(source.kind==="sarpras"){if(metrics.perluPenanganan>0)add("medium","asset-att
 for(const item of items){const dedupe=source.key+":"+item.slug+":"+day;await env.DB.prepare("INSERT OR IGNORE INTO agent_insights (id,module_key,created_at,priority,title,message,evidence_json,mode,source_url,dedupe_key) VALUES (?,?,?,?,?,?,?,?,?,?)").bind(uid(),source.key,capturedAt,item.priority,item.title,item.message,JSON.stringify(item.evidence),"rule-based",source.url,dedupe).run();}
 }
 async function collectPublicKpis(env:Env):Promise<any[]>{
-const capturedAt=now();return await Promise.all(KPI_SOURCES.map(async source=>{let normalized;try{const response=await requestText(source.url,{"User-Agent":"Raka-AI-Agent-Office/1.1","Accept":"application/json"},9000);normalized=response.ok?normalizeKpi(source,JSON.parse(response.body)):{status:"error",metrics:null,note:"Endpoint publik merespons HTTP "+response.status+"."};}catch{normalized={status:"error",metrics:null,note:"Sumber KPI publik sementara tidak dapat dibaca."};}
+const capturedAt=now();return await Promise.all(KPI_SOURCES.map(async source=>{let normalized:any;
+if(source.kind==="not_published"){normalized={status:"not_published",metrics:null,note:source.note};}
+else{try{const response=await requestText(source.url,{"User-Agent":"Raka-AI-Agent-Office/1.2","Accept":"application/json"},9000);normalized=response.ok?normalizeKpi(source,JSON.parse(response.body)):{status:"error",metrics:null,note:"Endpoint publik merespons HTTP "+response.status+"."};}catch{normalized={status:"error",metrics:null,note:"Sumber KPI publik sementara tidak dapat dibaca."};}}
 const previousRow=await env.DB.prepare("SELECT metrics_json FROM kpi_snapshots WHERE module_key=? AND status='ok' ORDER BY captured_at DESC LIMIT 1").bind(source.key).first<{metrics_json:string}>();const previous=previousRow?JSON.parse(previousRow.metrics_json):null;
 await env.DB.prepare("INSERT INTO kpi_snapshots (id,module_key,source_label,source_url,captured_at,status,metrics_json,note) VALUES (?,?,?,?,?,?,?,?)").bind(uid(),source.key,source.label,source.url,capturedAt,normalized.status,normalized.metrics?JSON.stringify(normalized.metrics):null,normalized.note).run();
 if(normalized.status==="ok")await makeKpiInsights(env,source,normalized.metrics,previous,capturedAt);
-return{module_key:source.key,source_label:source.label,source_url:source.url,captured_at:capturedAt,status:normalized.status,metrics:normalized.metrics,note:normalized.note};}));
+return{module_key:source.key,module:source.moduleKey,source_label:source.label,source_url:source.url,captured_at:capturedAt,status:normalized.status,metrics:normalized.metrics,note:normalized.note};}));
 }
 
 async function getRepoSnapshot(){
