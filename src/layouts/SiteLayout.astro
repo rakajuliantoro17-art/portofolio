@@ -315,5 +315,33 @@ const side = [
       });
     })();
   </script>
+
+  <style is:global>
+    /* Readability and clickable-surface pass */
+    body{font-size:16px;line-height:1.8}
+    .navlinks{font-size:14px;gap:6px}
+    .navlinks a{padding:8px 13px}
+    .card h3{font-size:19px;line-height:1.4}
+    .card p,.project-body p,.feature p,.detail-content p,.detail-content li{font-size:15px;line-height:1.8}
+    .meta,.eyebrow{font-size:11px;letter-spacing:.16em}
+    .pill{font-size:12px;padding:6px 11px}
+    .stat strong{font-size:28px}
+    .stat span{font-size:13px;line-height:1.6}
+    .project-foot{font-size:13px}
+    .footer{font-size:12px;line-height:1.6}
+    .btn{font-size:14px;min-height:48px;padding:12px 20px}
+    .bottom-dock a{font-size:12px;padding:10px 12px}
+    .detail-content h2{font-size:27px}
+    .gallery-tile span{font-size:13px;padding:10px 14px}
+    a.btn,a.card,a.project-card,a.gallery-link{cursor:pointer}
+    a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+    @media(max-width:760px){
+      .navlinks a{font-size:13px;padding:10px 8px}
+      .bottom-dock a{font-size:12px}
+      .footer{font-size:11px}
+      .btn{font-size:14px}
+    }
+  </style>
+
 </body>
 </html>
