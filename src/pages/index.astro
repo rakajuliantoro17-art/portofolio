@@ -249,6 +249,35 @@ const views = [
       .workspace-footer{font-size:8px}
     }
 
+  
+    /* Accessibility typography baseline: readable at normal browser zoom */
+    .home-workspace{font-size:16px}
+    .home-workspace :is(.hero-copy>p,.view-heading p,.content-card p,.bio-card p,.bio-row p,.bio-card .role-list div,.overview-note p,.focus-card p,.principle-card p,.journey-timeline p,.skills-copy p,.gallery-link p,.contact-workspace>p){font-size:16px;line-height:1.8}
+    .home-workspace :is(.workspace-label,.topbar-context strong,.view-heading h1,.content-card h2,.bio-card h2,.bio-row h3,.focus-card h2,.principle-card h2,.gallery-link h2,.journey-timeline h3,.project-info h2,.skills-copy h2){font-size:clamp(16px,1.1vw,20px)}
+    .home-workspace :is(.eyebrow,.card-kicker,.sidebar-label,.brand-copy small,.sidebar-bottom small,.online-status,.topbar-context small,.topbar-date,.hero-meta,.stat-icon,.bio-card .role-list b,.project-info .tag-list span,.participant-card span,.participant-card small,.contact-foot,.workspace-footer){font-size:12px;letter-spacing:.08em}
+    .home-workspace :is(.quick-stat strong,.quick-stat small,.project-info p,.project-link,.text-link,.bio-tiles dt,.bio-tiles small,.bio-row h3,.gallery-photo>span){font-size:14px;line-height:1.65}
+    .home-workspace :is(.quick-stat strong,.bio-tiles dd){font-size:clamp(18px,1.4vw,24px)}
+    .home-workspace :is(.action-primary,.action-secondary,.project-link,.text-link){min-height:48px;font-size:15px}
+    .home-workspace :is(.workspace-link,.gallery-link,.quick-stat-link){min-height:52px}
+    @media(min-width:851px){
+      .home-workspace{--side:270px}
+      .home-sidebar{padding-inline:20px}
+      .workspace-main{padding:18px 24px 10px 20px;gap:14px}
+      .workspace-label{font-size:14px}
+      .hero-copy>p,.view-heading p,.bio-card p,.content-card p,.project-info p,.contact-workspace>p{font-size:16px}
+      .workspace-footer{font-size:12px}
+    }
+    @media(max-width:850px){
+      .home-workspace{font-size:15px}
+      .home-workspace :is(.hero-copy>p,.view-heading p,.bio-card p,.content-card p,.project-info p,.contact-workspace>p){font-size:15px}
+      .home-workspace .workspace-label{font-size:11px}
+      .home-workspace .workspace-footer{font-size:10px}
+    }
+    @media(max-width:600px){
+      .home-workspace :is(.hero-copy>p,.view-heading p,.bio-card p,.content-card p,.project-info p,.contact-workspace>p){font-size:15px}
+      .home-workspace :is(.quick-stat strong,.quick-stat small,.project-link,.text-link,.gallery-photo>span){font-size:13px}
+    }
+
   </style>
 
   <script is:inline>
