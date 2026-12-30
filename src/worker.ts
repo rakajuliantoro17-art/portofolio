@@ -25,19 +25,20 @@ const OFFICE_SCHEDULE = [
  {key:"quality",time:"13:00",hour:13,label:"Quality & Reliability Desk",agents:["supply","performance","api"]},
  {key:"executive",time:"16:00",hour:16,label:"Executive Insight Brief",agents:["reporter","quality","chief"]}
 ] as const;
+/* Only the source status below is actually read; the role focus is a label, not a claim that a check ran. */
 const OFFICE_TASKS:Record<string,string>={
- frontend:"Memeriksa keterbacaan dan kelengkapan tampilan KPI publik.",
- routes:"Memeriksa konsistensi status endpoint agregat yang diizinkan.",
- identity:"Memastikan alur snapshot hanya menggunakan data agregat yang diizinkan.",
- privacy:"Memastikan aktivitas tidak memuat identitas atau catatan individual.",
- security:"Meninjau batas akses read-only dan status sumber publik.",
- accessibility:"Memeriksa kejelasan label dan konteks indikator agregat.",
- supply:"Meninjau konsistensi ketersediaan sumber dan kualitas snapshot.",
- performance:"Mencatat kesiapan siklus dan status pembacaan sumber.",
- api:"Meninjau keberhasilan respons dan status endpoint publik.",
- reporter:"Mengonsolidasikan ringkasan aktivitas dan status sumber.",
- quality:"Memeriksa konsistensi hasil shift dan kebutuhan verifikasi.",
- chief:"Menyusun ringkasan eksekutif untuk telaah manusia."
+ frontend:"Fokus peran: tampilan KPI publik. Shift ini hanya mencatat status sumber KPI, belum menjalankan pemeriksaan khusus peran.",
+ routes:"Fokus peran: endpoint agregat yang diizinkan. Shift ini hanya mencatat status sumber KPI, belum menjalankan pemeriksaan khusus peran.",
+ identity:"Fokus peran: batas data agregat. Shift ini hanya mencatat status sumber KPI, belum menjalankan pemeriksaan khusus peran.",
+ privacy:"Fokus peran: privasi data. Shift ini hanya mencatat status sumber KPI, belum menjalankan pemeriksaan khusus peran.",
+ security:"Fokus peran: batas akses read-only. Shift ini hanya mencatat status sumber KPI, belum menjalankan pemeriksaan khusus peran.",
+ accessibility:"Fokus peran: kejelasan label indikator. Shift ini hanya mencatat status sumber KPI, belum menjalankan pemeriksaan khusus peran.",
+ supply:"Fokus peran: ketersediaan sumber. Shift ini hanya mencatat status sumber KPI, belum menjalankan pemeriksaan khusus peran.",
+ performance:"Fokus peran: kesiapan siklus. Shift ini hanya mencatat status sumber KPI, belum menjalankan pemeriksaan khusus peran.",
+ api:"Fokus peran: respons endpoint publik. Shift ini hanya mencatat status sumber KPI, belum menjalankan pemeriksaan khusus peran.",
+ reporter:"Fokus peran: ringkasan status sumber. Shift ini hanya mencatat status sumber KPI, belum menjalankan pemeriksaan khusus peran.",
+ quality:"Fokus peran: verifikasi hasil shift. Shift ini hanya mencatat status sumber KPI, belum menjalankan pemeriksaan khusus peran.",
+ chief:"Fokus peran: telaah eksekutif. Shift ini hanya mencatat status sumber KPI, belum menjalankan pemeriksaan khusus peran."
 };
 function jakartaParts(date:Date=new Date()){
  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
