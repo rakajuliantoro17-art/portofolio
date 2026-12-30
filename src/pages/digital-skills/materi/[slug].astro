@@ -1,0 +1,73 @@
+---
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import materials from "../../../data/materials.json";
+export function getStaticPaths(){return materials.map(material=>({params:{slug:material.slug},props:{material}}));}
+const {material}=Astro.props;
+const src=(n:number)=>material.folder+"/slide-"+String(n+1).padStart(2,"0")+".webp";
+const fileUrl=material.folder+"/"+material.file;
+const online="https://view.officeapps.live.com/op/view.aspx?src="+encodeURIComponent("https://raka-portfolio.rakajuliantoro17.workers.dev"+fileUrl);
+---
+<SiteLayout title={material.title+" — Digital Skills"} description={material.summary} active="skills">
+  <section class="wrap page-hero materi-head">
+    <div class="eyebrow"><a href="/digital-skills#materi">Digital Skills</a> / Materi</div>
+    <h1>{material.title}</h1>
+    <p>{material.summary}</p>
+  </section>
+  <section class="wrap wrap-section" style="padding-top:0">
+    <div class="deck glass" id="deck" data-total={material.slides.length}>
+      <div class="deck-stage" tabindex="0" aria-label="Tampilan slide. Gunakan tombol panah untuk berpindah.">
+        <img id="deck-image" src={src(0)} alt={material.slides[0].text} width="1440" height="810" />
+      </div>
+      <div class="deck-bar">
+        <button type="button" class="btn" data-go="-1" aria-label="Slide sebelumnya">←</button>
+        <span id="deck-count" aria-live="polite">1 / {material.slides.length}</span>
+        <button type="button" class="btn" data-go="1" aria-label="Slide berikutnya">→</button>
+        <button type="button" class="btn" id="deck-full">Layar penuh</button>
+      </div>
+      <div class="deck-thumbs">
+        {material.slides.map((slide,i)=><button type="button" data-slide={i} data-src={src(i)} data-text={slide.text} aria-current={i===0?"true":undefined} aria-label={"Slide "+(i+1)+": "+slide.title}><img src={src(i)} alt="" width="160" height="90" loading="lazy" /></button>)}
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href={fileUrl} download>Unduh PPTX ↓</a>
+      <a class="btn" href={online} target="_blank" rel="noreferrer">Putar dengan animasi di PowerPoint Online ↗</a>
+    </div>
+  </section>
+</SiteLayout>
+<script>
+  const deck=document.getElementById("deck");
+  if(deck){
+    const image=document.getElementById("deck-image") as HTMLImageElement,count=document.getElementById("deck-count")!,stage=deck.querySelector<HTMLElement>(".deck-stage")!;
+    const thumbs=[...deck.querySelectorAll<HTMLButtonElement>("[data-slide]")];
+    let current=0,startX:number|null=null;
+    const show=(n:number)=>{
+      current=Math.max(0,Math.min(thumbs.length-1,n));
+      const t=thumbs[current];image.src=t.dataset.src!;image.alt=t.dataset.text!;count.textContent=(current+1)+" / "+thumbs.length;
+      thumbs.forEach((b,i)=>b.toggleAttribute("aria-current",i===current));
+      const strip=t.parentElement!;strip.scrollTo({left:t.offsetLeft-strip.offsetLeft-strip.clientWidth/2+t.clientWidth/2,behavior:"smooth"});
+    };
+    deck.querySelectorAll<HTMLButtonElement>("[data-go]").forEach(b=>b.addEventListener("click",()=>show(current+Number(b.dataset.go))));
+    thumbs.forEach((b,i)=>b.addEventListener("click",()=>show(i)));
+    document.addEventListener("keydown",e=>{const step=({ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1} as Record<string,number>)[e.key];if(step){e.preventDefault();show(current+step);}});
+    stage.addEventListener("touchstart",e=>{startX=e.touches[0].clientX;},{passive:true});
+    stage.addEventListener("touchend",e=>{if(startX===null)return;const d=e.changedTouches[0].clientX-startX;startX=null;if(Math.abs(d)>40)show(current+(d<0?1:-1));});
+    const full=document.getElementById("deck-full")!;
+    if(!deck.requestFullscreen)full.hidden=true;
+    full.addEventListener("click",()=>document.fullscreenElement?document.exitFullscreen():deck.requestFullscreen());
+  }
+</script>
+<style>
+  .materi-head{padding-bottom:18px}.materi-head h1{font-size:clamp(28px,4vw,46px)}
+  .deck{padding:14px;border-radius:20px;min-width:0}
+  .deck-stage{aspect-ratio:16/9;background:#fff;border-radius:12px;overflow:hidden}
+  .deck-stage img{width:100%;height:100%;object-fit:contain;display:block}
+  .deck-bar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:12px 0}
+  .deck-thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+  .deck-thumbs button{flex:0 0 112px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#fff;cursor:pointer}
+  .deck-thumbs button[aria-current]{border-color:var(--cyan)}
+  .deck-thumbs img{width:100%;height:auto;display:block}
+  .deck:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0;background:#07101f}
+  .deck:fullscreen .deck-stage{width:min(100%,calc((100vh - 90px)*16/9));margin:0 auto;background:transparent}
+  .deck:fullscreen .deck-thumbs{display:none}
+  .deck:fullscreen .deck-bar{color:#fff}
+</style>

@@ -1,5 +1,6 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import materials from "../data/materials.json";
 const stages = [
   {n:"01",title:"Identifikasi keterampilan",text:"Memetakan minat, kemampuan awal, pengalaman, dan area yang ingin dikembangkan oleh peserta."},
   {n:"02",title:"Mengenali masalah nyata",text:"Mengamati lingkungan sekolah dan keseharian, mendengarkan kebutuhan pengguna, lalu merumuskan masalah secara spesifik."},
@@ -14,13 +15,19 @@ const stages = [
     <div class="eyebrow">Learning hub / ITS × UNICEF</div>
     <h1>Belajar keterampilan digital<br/><span class="gradient">melalui masalah nyata.</span></h1>
     <p>Halaman dokumentasi pendampingan Digital Skills di SMAN 1 Sooko. Materi, aktivitas, dan hasil kegiatan ditambahkan sesuai pelaksanaan program.</p>
-    <div class="actions"><a class="btn primary" href="#kerangka">Lihat kerangka belajar ↓</a><a class="btn" href="/galeri">Dokumentasi program ↗</a></div>
+    <div class="actions"><a class="btn primary" href="#materi">Buka materi ↓</a><a class="btn" href="#kerangka">Lihat kerangka belajar ↓</a><a class="btn" href="/galeri">Dokumentasi program ↗</a></div>
   </section>
   <section class="wrap wrap-section" style="padding-top:15px">
     <div class="grid three">
       <div class="stat glass"><strong>30</strong><span>Peserta didik kelas pendampingan</span></div>
       <div class="stat glass"><strong>ITS × UNICEF</strong><span>Program Digital Skills</span></div>
       <div class="stat glass"><strong>Project-based</strong><span>Belajar melalui praktik dan refleksi</span></div>
+    </div>
+  </section>
+  <section class="wrap wrap-section" id="materi">
+    <div class="section-head"><div class="eyebrow">Materi</div><h2>Materi yang bisa dibuka.</h2></div>
+    <div class="grid three">
+      {materials.map(m=><a class="card glass" href={"/digital-skills/materi/"+m.slug}><img src={m.folder+"/slide-01.webp"} alt="" width="1440" height="810" loading="lazy" style="width:100%;height:auto;border-radius:12px" /><h3>{m.title}</h3><p>{m.slides.length} slide · buka materi →</p></a>)}
     </div>
   </section>
   <section class="wrap wrap-section" id="kerangka">
