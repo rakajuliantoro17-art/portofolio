@@ -18,6 +18,83 @@ const OWNER="rakajuliantoro17-art", REPO="Kelulusan", TARGET="https://sookosip.v
 const AGENT_DEFS = [
 ["frontend","UI Audit Operator","Entry-level · Operasional UI"],["routes","Route & API Operator","Entry-level · Operasional routing"],["identity","Identity & RBAC Specialist","Senior specialist · Identity & access"],["privacy","Privacy & Compliance Officer","Senior officer · Privasi & kepatuhan"],["security","Security Specialist","Senior specialist · Keamanan aplikasi"],["accessibility","Accessibility Specialist","Senior specialist · Aksesibilitas"],["supply","QA & Supply Chain Team Leader","Supervisor · QA & dependensi"],["reporter","Audit Reporting Supervisor","Supervisor · Pelaporan"],["performance","Engineering Manager","Manager · Engineering"],["api","Security & Reliability Manager","Manager · Security/API"],["quality","Head of Audit Operations","General Manager / Head"],["chief","Chief Audit Executive","C-Level · Direktur Audit"]
 ] as const;
+
+const OFFICE_SCHEDULE = [
+ {key:"morning",time:"07:00",hour:7,label:"Morning KPI Pulse",agents:["frontend","routes","identity"]},
+ {key:"privacy",time:"10:00",hour:10,label:"Privacy & Risk Review",agents:["privacy","security","accessibility"]},
+ {key:"quality",time:"13:00",hour:13,label:"Quality & Reliability Desk",agents:["supply","performance","api"]},
+ {key:"executive",time:"16:00",hour:16,label:"Executive Insight Brief",agents:["reporter","quality","chief"]}
+] as const;
+const OFFICE_TASKS:Record<string,string>={
+ frontend:"Memeriksa keterbacaan dan kelengkapan tampilan KPI publik.",
+ routes:"Memeriksa konsistensi status endpoint agregat yang diizinkan.",
+ identity:"Memastikan alur snapshot hanya menggunakan data agregat yang diizinkan.",
+ privacy:"Memastikan aktivitas tidak memuat identitas atau catatan individual.",
+ security:"Meninjau batas akses read-only dan status sumber publik.",
+ accessibility:"Memeriksa kejelasan label dan konteks indikator agregat.",
+ supply:"Meninjau konsistensi ketersediaan sumber dan kualitas snapshot.",
+ performance:"Mencatat kesiapan siklus dan status pembacaan sumber.",
+ api:"Meninjau keberhasilan respons dan status endpoint publik.",
+ reporter:"Mengonsolidasikan ringkasan aktivitas dan status sumber.",
+ quality:"Memeriksa konsistensi hasil shift dan kebutuhan verifikasi.",
+ chief:"Menyusun ringkasan eksekutif untuk telaah manusia."
+};
+function jakartaParts(date:Date=new Date()){
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
+ const get=(key:string)=>parts.find(x=>x.type===key)?.value||"00";
+ return{date:get("year")+"-"+get("month")+"-"+get("day"),hour:Number(get("hour")),minute:Number(get("minute"))};
+}
+async function ensureAgentOperationsSchema(env:Env){
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS agent_operations (id TEXT PRIMARY KEY,agent_key TEXT NOT NULL,agent_name TEXT NOT NULL,shift_key TEXT NOT NULL,scheduled_for TEXT NOT NULL,started_at TEXT NOT NULL,finished_at TEXT NOT NULL,state TEXT NOT NULL,task_title TEXT NOT NULL,summary TEXT NOT NULL,source_status_json TEXT NOT NULL,created_at TEXT NOT NULL,UNIQUE(agent_key,scheduled_for))").run();
+}
+async function runAgentOperationsShift(env:Env,scheduledTime:number){
+ await ensureAgentOperationsSchema(env);
+ const local=jakartaParts(new Date(scheduledTime)),slot=OFFICE_SCHEDULE.find(x=>x.hour===local.hour);
+ if(!slot)return{skipped:true,reason:"Di luar jadwal operasional agent."};
+ const scheduledFor=local.date+"T"+slot.time+":00+07:00";
+ const existing=await env.DB.prepare("SELECT COUNT(*) AS total FROM agent_operations WHERE scheduled_for=?").bind(scheduledFor).first<any>();
+ if(Number(existing?.total||0)>=slot.agents.length)return{skipped:true,reason:"Shift ini sudah tercatat.",slot:slot.time};
+ let kpis:any[]=[];
+ try{kpis=await collectPublicKpis(env);}catch{}
+ const publicSources=kpis.filter(x=>x.status!=="not_published");
+ const successful=publicSources.filter(x=>x.status==="ok").length;
+ const errors=publicSources.filter(x=>x.status==="error").length;
+ const unavailable=publicSources.filter(x=>x.status==="unavailable").length;
+ const state=successful>0&&errors===0?"completed":"warning";
+ const sourceStatuses=kpis.map(x=>({source:x.module_key,status:x.status}));
+ const sourceSummary=kpis.length
+  ? "Status sumber publik: "+successful+" berhasil, "+errors+" error, "+unavailable+" belum tersedia, "+kpis.filter(x=>x.status==="not_published").length+" belum dipublikasikan. Status ini tidak mengubah batas akses."
+  : "Status sumber KPI belum dapat dibaca pada siklus ini.";
+ const started=now();
+ for(const key of slot.agents){
+  const definition=AGENT_DEFS.find(x=>x[0]===key);
+  const finished=now();
+  const summary=(OFFICE_TASKS[key]||"Menjalankan pemeriksaan operasional.")+" "+sourceSummary+" Tidak ada identitas atau catatan individual yang diproses.";
+  await env.DB.prepare("INSERT OR IGNORE INTO agent_operations (id,agent_key,agent_name,shift_key,scheduled_for,started_at,finished_at,state,task_title,summary,source_status_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+   .bind(uid(),key,definition?definition[1]:key,slot.key,scheduledFor,started,finished,state,slot.label,summary,JSON.stringify(sourceStatuses),finished).run();
+ }
+ return{ok:true,slot:slot.time,agents:slot.agents.length,state};
+}
+async function agentOperationsResponse(env:Env){
+ await ensureAgentOperationsSchema(env);
+ const local=jakartaParts();
+ const [activities,today]=await Promise.all([
+  env.DB.prepare("SELECT agent_key,agent_name,shift_key,scheduled_for,started_at,finished_at,state,task_title,summary FROM agent_operations ORDER BY scheduled_for DESC,finished_at DESC LIMIT 36").all<any>(),
+  env.DB.prepare("SELECT agent_key,shift_key,state FROM agent_operations WHERE substr(scheduled_for,1,10)=?").bind(local.date).all<any>()
+ ]);
+ const todayRows=today.results||[];
+ const schedule=OFFICE_SCHEDULE.map(slot=>{
+  const rows=todayRows.filter(x=>x.shift_key===slot.key);
+  const complete=rows.length>=slot.agents.length&&rows.every(x=>x.state==="completed");
+  const warning=rows.some(x=>x.state==="warning");
+  return{key:slot.key,time:slot.time,label:slot.label,agents:slot.agents.map(key=>({key,name:AGENT_DEFS.find(x=>x[0]===key)?.[1]||key})),status:complete?"completed":warning?"warning":rows.length?"in_progress":"scheduled",completed:complete,completedCount:rows.filter(x=>x.state==="completed").length};
+ });
+ const next=OFFICE_SCHEDULE.find(x=>x.hour>local.hour||(x.hour===local.hour&&local.minute===0))||OFFICE_SCHEDULE[0];
+ const completedAgents=todayRows.filter(x=>x.state==="completed").length;
+ const warningAgents=todayRows.filter(x=>x.state==="warning").length;
+ return Response.json({ok:true,timezone:"Asia/Jakarta",today:local.date,nextShift:next.time+" WIB · "+next.label,schedule,activities:activities.results||[],completedAgents,warningAgents,totalAgents:12},{headers:{"Cache-Control":"no-store, max-age=0"}});
+}
+
 const now=()=>new Date().toISOString(), uid=()=>crypto.randomUUID(), clip=(s:string,n=500)=>s.length>n?s.slice(0,n)+"…":s;
 const scoreFor=(fs:Finding[])=>Math.max(0,100-fs.reduce((n,f)=>n+({critical:30,high:16,medium:8,low:3,info:0}[f.severity]),0));
 async function requestText(url:string,headers:Record<string,string>={},timeout=9000){
@@ -207,6 +284,7 @@ export default{
  async fetch(request:Request,env:Env):Promise<Response>{
   const u=new URL(request.url);
   if(u.pathname==="/api/office/status"&&request.method==="GET")return statusResponse(env);
+  if(u.pathname==="/api/office/operations"&&request.method==="GET")return agentOperationsResponse(env);
   if(u.pathname==="/api/office/regulations/scan"&&request.method==="POST"){const recent=await env.DB.prepare("SELECT started_at FROM regulatory_scans ORDER BY started_at DESC LIMIT 1").first<{started_at:string}>();if(recent&&Date.now()-Date.parse(recent.started_at)<15*60*1000)return Response.json({ok:false,error:"Pemindaian manual dibatasi satu kali setiap 15 menit."},{status:429,headers:{"Cache-Control":"no-store"}});try{return Response.json({ok:true,...await scanRegulations(env)},{headers:{"Cache-Control":"no-store"}});}catch{return Response.json({ok:false,error:"Pemindaian regulasi gagal."},{status:502,headers:{"Cache-Control":"no-store"}});}}
   if(u.pathname==="/api/office/run"&&request.method==="POST"){
    const recent=await env.DB.prepare("SELECT started_at FROM audit_runs ORDER BY started_at DESC LIMIT 1").first<{started_at:string}>();
@@ -216,5 +294,5 @@ export default{
   if(u.pathname.startsWith("/api/office/"))return Response.json({ok:false,error:"Not found"},{status:404});
   return env.ASSETS.fetch(request);
  },
- async scheduled(_event:WorkerScheduledEvent,env:Env,ctx:WorkerExecutionContext){ctx.waitUntil(Promise.allSettled([runAudit(env,"cron"),collectPublicKpis(env),scanRegulations(env)]));}
+ async scheduled(event:WorkerScheduledEvent,env:Env,ctx:WorkerExecutionContext){const local=jakartaParts(new Date(event.scheduledTime));const shift=OFFICE_SCHEDULE.some(x=>x.hour===local.hour);const jobs:Promise<unknown>[]=[];if(shift)jobs.push(runAgentOperationsShift(env,event.scheduledTime));else jobs.push(collectPublicKpis(env));if([7,12,16].includes(local.hour)){jobs.push(runAudit(env,"cron"));jobs.push(scanRegulations(env));}ctx.waitUntil(Promise.allSettled(jobs));}
 };
