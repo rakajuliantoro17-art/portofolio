@@ -56,3 +56,22 @@ The collector persists one status snapshot per configured source. The D1 `kpi_sn
 
 ### Current verification boundary
 Source code inspection confirms the public endpoint contracts and authentication boundaries. It does not prove that all live endpoints are currently healthy. SARPRASIN remains subject to live verification; the most recent evidence recorded HTTP 403. A successful runtime snapshot is required before the dashboard may label a module PUBLIC LIVE.
+
+## Daily agent operations (30 December 2026)
+
+The operations workflow is a deterministic schedule around the existing public-KPI collector. It does not create or claim twelve independent LLM agents.
+
+| Shift (WIB) | Focus | Assigned roles |
+|---|---|---|
+| 07:00 | Morning KPI Pulse | UI Audit Operator, Route & API Operator, Identity & RBAC Specialist |
+| 10:00 | Privacy & Risk Review | Privacy & Compliance Officer, Security Specialist, Accessibility Specialist |
+| 13:00 | Quality & Reliability Desk | QA & Supply Chain Team Leader, Engineering Manager, Security & Reliability Manager |
+| 16:00 | Executive Insight Brief | Audit Reporting Supervisor, Head of Audit Operations, Chief Audit Executive |
+
+- Cloudflare Cron uses UTC: `0 0,3,5,6,9 * * *`. The four operations shifts correspond to 07:00, 10:00, 13:00, and 16:00 WIB. The 12:00 WIB run remains the technical audit/KPI/regulatory cycle.
+- Each shift invokes the existing `collectPublicKpis` function once and records three role activities in D1 table `agent_operations`.
+- A unique key on `(agent_key, scheduled_for)` prevents duplicate activity records for the same role and shift.
+- The operations read API is `GET /api/office/operations`; it returns schedule state, role names, activity summaries, and aggregate completion counts.
+- Activity summaries retain source status only. They do not copy KPI payloads, names, NIS, class-level details, recent events, or private records.
+- `not_published` is an expected publication boundary for TU/HUMAS, not a zero value and not an error. A shift is marked for review when no public source is successfully available or an allowed public source returns an error.
+- The UI labels this workflow as simulated/rule-based. Visual animation is not evidence that an agent is executing a task; activity status comes from D1 records.
