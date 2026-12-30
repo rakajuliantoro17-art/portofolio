@@ -41,9 +41,9 @@ const hierarchy = [
   <div class="sidebar-bottom"><span class="sidebar-status"><i></i> RULE-BASED ENGINE</span><small>READ-ONLY · HUMAN REVIEW</small><a href="https://sookosip.vercel.app" target="_blank" rel="noreferrer">PINTUKU ↗</a></div>
 </aside>
 <div class="office-content" id="dashboard-home">
-<header class="hero"><div><div class="eyebrow">● PILOT PROTOTYPE · PUBLIC KPI READ-ONLY</div><h1>AI Agent <span>Office</span></h1><p>12 agen pemeriksa berbasis aturan memindai halaman publik dan source code PINTUKU. Temuan adalah indikator awal yang wajib diverifikasi manusia.</p><div class="tags"><b>READ-ONLY ACCESS</b><b>12 RULE-BASED AGENTS</b><b>3 DAILY RUNS · WIB</b><b>HUMAN REVIEW REQUIRED</b></div></div><div class="score glass"><small>ORCHESTRATOR · SYSTEM ONLINE</small><strong id="health-score">--<i>/100</i></strong><label>HEURISTIC AUDIT SCORE</label><div class="track"><i id="score-bar"></i></div><small>Last scan <b id="last-scan">Belum ada</b></small></div></header>
+<header class="hero"><div><div class="eyebrow">● PILOT PROTOTYPE · PUBLIC KPI READ-ONLY</div><h1>AI Agent <span>Office</span></h1><p>12 agen pemeriksa berbasis aturan memindai halaman publik dan source code PINTUKU. Temuan adalah indikator awal yang wajib diverifikasi manusia.</p><div class="tags"><b>READ-ONLY ACCESS</b><b>12 RULE-BASED AGENTS</b><b>4 DAILY SHIFTS · WIB</b><b>HUMAN REVIEW REQUIRED</b></div></div><div class="score glass"><small>ORCHESTRATOR · SYSTEM ONLINE</small><strong id="health-score">--<i>/100</i></strong><label>HEURISTIC AUDIT SCORE</label><div class="track"><i id="score-bar"></i></div><small>Last scan <b id="last-scan">Belum ada</b></small></div></header>
 <div class="toolbar glass"><div><small>AUDIT TARGET</small><strong>SMAN 1 Sooko · PINTUKU</strong><a href="https://sookosip.vercel.app" target="_blank" rel="noreferrer">sookosip.vercel.app ↗</a></div><div><small>ENGINE STATUS</small><strong id="engine-status">Menghubungkan...</strong></div><button id="run-audit" type="button">▶ Jalankan audit</button></div>
-<div class="schedule-strip glass"><strong>DAILY AGENT SHIFT</strong><span>07:00 · 12:00 · 16:00 WIB</span><span id="office-clock">--:--:-- WIB</span><span id="next-shift">Menghitung jadwal berikutnya...</span></div>
+<div class="schedule-strip glass"><strong>DAILY AGENT SHIFT</strong><span>07:00 · 10:00 · 13:00 · 16:00 WIB</span><span id="office-clock">--:--:-- WIB</span><span id="next-shift">Menghitung jadwal berikutnya...</span></div>
 <section class="agent-work" aria-labelledby="perf-title">
  <div class="mgmt glass" aria-live="polite">
   <div><h2 id="perf-title">Ringkasan untuk manajemen</h2><p id="mgmt-verdict">Menunggu hasil pemeriksaan.</p><small id="agent-work-updated">Belum ada pemeriksaan</small></div>
@@ -56,6 +56,17 @@ const hierarchy = [
  <h3 class="agent-grid-title">Kinerja per agen <span>Klik kartu untuk melihat KPI, temuan, dan jobdesk</span></h3>
  <div id="agent-work-grid" class="agent-work-grid"><p class="empty">Menunggu hasil pemeriksaan.</p></div>
  <p class="agent-work-note">Pemeriksaan otomatis berbasis aturan atas data publik, bukan penilaian AI independen. Skor baik tidak membuktikan sistem aman; temuan wajib diverifikasi manusia.</p>
+</section>
+<section class="agent-operations" aria-labelledby="ops-title">
+ <div class="section-title"><div><div class="eyebrow">DAILY OPERATIONS · ASIA/JAKARTA</div><h2 id="ops-title">Operasional agent harian</h2><p>Empat shift terjadwal; setiap shift menjalankan tiga peran dan mencatat status sumber KPI publik.</p></div><small id="ops-updated">MENUNGGU DATA OPERASIONAL</small></div>
+ <div class="ops-overview">
+  <article class="panel glass"><small>AGEN SELESAI HARI INI</small><strong id="ops-completed">0/12</strong></article>
+  <article class="panel glass"><small>AGEN PERLU CEK</small><strong id="ops-warnings">0</strong></article>
+  <article class="panel glass"><small>SHIFT BERIKUTNYA</small><strong id="ops-next">--</strong></article>
+ </div>
+ <div id="ops-schedule" class="ops-grid"><p class="empty">Memuat jadwal operasional...</p></div>
+ <div class="panel glass ops-log-panel"><div class="eyebrow">AGENT WORK LOG</div><h3>Aktivitas terbaru</h3><div id="ops-activity" class="ops-activity"><p class="empty">Belum ada aktivitas yang tercatat.</p></div></div>
+ <p class="ops-disclaimer">SIMULATED AGENT OPERATIONS · Aktivitas dicatat oleh workflow deterministik, bukan 12 LLM independen. Sumber KPI hanya agregat publik yang diizinkan. Tidak ada akses ke identitas, catatan individual, atau endpoint privat. Semua tindak lanjut memerlukan verifikasi manusia.</p>
 </section>
 <dialog id="agent-dialog" class="agent-dialog" aria-labelledby="agent-dialog-title"><div class="agent-dialog-head"><div><h2 id="agent-dialog-title">Agen</h2><p id="agent-dialog-unit"></p></div><button type="button" id="agent-dialog-close" aria-label="Tutup">✕</button></div><div id="agent-dialog-body"></div></dialog>
 <details class="tech glass"><summary>Tampilan teknis: struktur jabatan, lantai kerja, dan telemetri</summary><div class="tech-body">
@@ -544,7 +555,39 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
  rows.forEach(item=>{const row=el("article","insight-row"),badge=el("span","badge "+(item.priority||"info"),item.priority||"info"),body=el("div",""),meta=el("aside","");body.append(el("h4","",item.title),el("p","",item.message));if(item.evidence)body.append(el("small","","EVIDENCE · "+JSON.stringify(item.evidence)));meta.append(el("b","",item.module_key),el("span","",fmt(item.created_at)),el("span","",item.mode==="rule-based"?"RULE-BASED":"SIMULATION"));row.append(badge,body,meta);root.append(row);});
  }
  function rotateShift(){const cards=[...document.querySelectorAll(".employee")];cards.forEach(c=>c.classList.remove("is-shift"));if(auditRunning||!cards.length)return;cards[shiftIndex%cards.length].classList.add("is-shift");shiftIndex=(shiftIndex+1)%cards.length;}
- function updateScheduleClock(){const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));txt("#office-clock",now.toLocaleTimeString("id-ID",{hour12:false})+" WIB");const slots=[[7,0],[12,0],[16,0]];let next=null;for(const [h,m] of slots){const candidate=new Date(now);candidate.setHours(h,m,0,0);if(candidate>now){next=candidate;break;}}if(!next){next=new Date(now);next.setDate(next.getDate()+1);next.setHours(7,0,0,0);}const delta=Math.max(0,next-now),hours=Math.floor(delta/3600000),minutes=Math.floor(delta%3600000/60000);txt("#next-shift","NEXT CYCLE "+next.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false})+" WIB · "+hours+"j "+minutes+"m");}
+ function updateScheduleClock(){const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));txt("#office-clock",now.toLocaleTimeString("id-ID",{hour12:false})+" WIB");const slots=[[7,0],[10,0],[13,0],[16,0]];let next=null;for(const [h,m] of slots){const candidate=new Date(now);candidate.setHours(h,m,0,0);if(candidate>now){next=candidate;break;}}if(!next){next=new Date(now);next.setDate(next.getDate()+1);next.setHours(7,0,0,0);}const delta=Math.max(0,next-now),hours=Math.floor(delta/3600000),minutes=Math.floor(delta%3600000/60000);txt("#next-shift","NEXT CYCLE "+next.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false})+" WIB · "+hours+"j "+minutes+"m");}
+
+ function renderAgentOperations(d){
+  txt("#ops-completed",(d.completedAgents??0)+"/12");
+  txt("#ops-warnings",d.warningAgents??0);
+  txt("#ops-next",d.nextShift||"--");
+  txt("#ops-updated",d.today?"DATA HARI INI · "+d.today:"MENUNGGU DATA OPERASIONAL");
+  const schedule=$("#ops-schedule");schedule.replaceChildren();
+  const labels={completed:"SELESAI",warning:"PERLU CEK",in_progress:"BERJALAN",scheduled:"TERJADWAL"};
+  (d.schedule||[]).forEach(slot=>{
+   const card=el("article","ops-shift "+(slot.status||"scheduled"));
+   const head=el("div","ops-shift-head"),time=el("strong","",slot.time+" WIB"),state=el("span","",labels[slot.status]||"TERJADWAL");
+   head.append(time,state);
+   card.append(head,el("h3","",slot.label));
+   const list=el("ul","ops-agent-list");
+   (slot.agents||[]).forEach(agent=>list.append(el("li","",agent.name)));
+   card.append(list,el("small","ops-shift-progress",(slot.completedCount??0)+"/3 agen selesai"));
+   schedule.append(card);
+  });
+  const activity=$("#ops-activity");activity.replaceChildren();
+  if(!d.activities?.length){activity.append(el("p","empty","Belum ada aktivitas operasional. Siklus pertama berjalan sesuai jadwal."));return;}
+  d.activities.slice(0,12).forEach(item=>{
+   const row=el("article","ops-activity-item");
+   const meta=el("div","ops-activity-meta");
+   meta.append(el("b","",item.agent_name+" · "+item.task_title),el("span","",item.state==="completed"?"SELESAI":"PERLU CEK · "+fmt(item.finished_at)));
+   row.append(meta,el("p","",item.summary));
+   activity.append(row);
+  });
+ }
+ async function refreshAgentOperations(){
+  try{const r=await fetch("/api/office/operations",{cache:"no-store"});if(!r.ok)throw Error("API operasional tidak tersedia");renderAgentOperations(await r.json());}
+  catch{txt("#ops-updated","API OPERASIONAL BELUM TERSEDIA");}
+ }
 
  function renderRegulations(rows,scan){
  const root=$("#regulations");root.replaceChildren();const list=rows||[];
@@ -624,7 +667,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
    const[r]=await Promise.all([fetch("/api/office/run",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}),pause(2500)]),d=await r.json();
    const cooled=r.status===429,busy=d.skipped===true;
    if(!cooled&&!r.ok)throw Error(d.error||"Audit gagal");
-   await refresh();const data=lastOfficeData;
+   await refresh();await refreshAgentOperations();const data=lastOfficeData;
    if(busy)throw Error(d.reason||"Audit lain sedang berjalan.");
    if(!data?.agents?.length)throw Error("Belum ada hasil audit tersimpan.");
    const when=(data.display||data.latest)?.finished_at,stamp=when?fmt(when):"";
@@ -637,7 +680,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
  }
  $("#run-audit").addEventListener("click",run);renderAgentWork({agents:[],findings:[]});
  async function scanRegulations(){const b=$("#scan-regulations");b.disabled=true;b.textContent="Memindai sumber...";try{const r=await fetch("/api/office/regulations/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}),d=await r.json();if(!r.ok)throw Error(d.error||"Pemindaian gagal");await refresh();}catch(e){txt("#reg-updated",e.message||"Pemindaian gagal")}finally{b.disabled=false;b.textContent="↻ Pindai sumber regulasi"}}
- $("#scan-regulations").addEventListener("click",scanRegulations);refresh();updateScheduleClock();rotateShift();setInterval(refresh,20000);setInterval(updateScheduleClock,1000);setInterval(rotateShift,2200);setInterval(()=>{const n=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));txt("#pixel-scene-clock",n.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false})+" WIB")},1000);
+ $("#scan-regulations").addEventListener("click",scanRegulations);refresh();refreshAgentOperations();updateScheduleClock();rotateShift();setInterval(()=>{refresh();refreshAgentOperations()},20000);setInterval(updateScheduleClock,1000);setInterval(rotateShift,2200);setInterval(()=>{const n=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));txt("#pixel-scene-clock",n.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false})+" WIB")},1000);
 })();
 </script>
 </SiteLayout>
