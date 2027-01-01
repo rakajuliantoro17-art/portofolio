@@ -9,8 +9,8 @@ const views = [
   { id: "focus", label: "Fokus", icon: "⌘", hint: "Bidang eksplorasi" },
   { id: "journey", label: "Perjalanan", icon: "↗", hint: "Lintasan pengalaman" },
   { id: "projects", label: "Proyek", icon: "▦", hint: "Karya dan inisiatif" },
-  { id: "skills", label: "Digital Skills", icon: "✳", hint: "Program pembelajaran" },
-  { id: "gallery", label: "Galeri", icon: "▧", hint: "Dokumentasi visual" },
+  { id: "skills", label: "Digital Skills", icon: "✳", hint: "Program pembelajaran", href: "/digital-skills" },
+  { id: "gallery", label: "Galeri", icon: "▧", hint: "Dokumentasi visual", href: "/galeri" },
   { id: "principles", label: "Prinsip", icon: "◇", hint: "Cara berkarya" },
   { id: "contact", label: "Kontak", icon: "↗", hint: "Kolaborasi dan jejaring" }
 ];
@@ -24,7 +24,9 @@ const views = [
       </a>
       <div class="sidebar-label">NAVIGASI</div>
       <nav class="workspace-nav" aria-label="Menu utama">
-        {views.map((view, index) => <button class:list={["workspace-link", index === 0 && "is-active"]} type="button" data-view={view.id} aria-label={view.label} aria-current={index === 0 ? "page" : undefined} title={view.label}>
+        {views.map((view, index) => view.href
+          ? <a class="workspace-link" href={view.href} aria-label={view.label} title={view.label}><span class="workspace-icon" aria-hidden="true">{view.icon}</span><span class="workspace-label">{view.label}</span></a>
+          : <button class:list={["workspace-link", index === 0 && "is-active"]} type="button" data-view={view.id} aria-label={view.label} aria-current={index === 0 ? "page" : undefined} title={view.label}>
           <span class="workspace-icon" aria-hidden="true">{view.icon}</span><span class="workspace-label">{view.label}</span>
           {index === 0 && <i class="active-indicator" aria-hidden="true"></i>}
         </button>)}
@@ -70,7 +72,7 @@ const views = [
             </div>
             <article class="overview-note glass">
               <div><div class="eyebrow">PROGRAM SAAT INI</div><h2>Digital Skills</h2><p>Mendampingi peserta didik mempelajari keterampilan digital melalui identifikasi masalah dan praktik.</p></div>
-              <button type="button" class="text-link" data-goto="skills">Lihat program <span>↗</span></button>
+              <a class="text-link" href="/digital-skills">Lihat program <span>↗</span></a>
             </article>
           </div>
         </section>
@@ -118,16 +120,6 @@ const views = [
           <div class="project-grid">{projects.map((project,index)=><a class="project-tile glass" href={"/projects/"+project.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")}><div class="project-art"><span>0{index+1}</span><b>{project.title}</b><i></i></div><div class="project-info"><div class="card-kicker">{project.category} · {project.status}</div><h2>{project.title}</h2><p>{project.summary}</p><div class="tag-list">{project.tags.map(tag=><span>{tag}</span>)}</div><div class="project-link">Detail proyek <b>↗</b></div></div></a>)}</div>
         </section>
 
-        <section class="workspace-view" data-panel="skills" aria-labelledby="skills-title" hidden>
-          <div class="view-heading"><div><div class="eyebrow">06 / ITS × UNICEF · DIGITAL SKILLS</div><h1 id="skills-title">Dari kebiasaan lama menuju ruang bertumbuh.</h1><p>Pendampingan peserta didik dalam program Digital Skills di SMAN 1 Sooko.</p></div><span class="heading-index">06</span></div>
-          <div class="skills-feature glass"><div class="skills-copy"><span class="card-kicker">DIGITAL SKILLS PROGRAMME</span><h2>Belajar melalui praktik dan proyek.</h2><p>Kegiatan berfokus pada identifikasi keterampilan, pemecahan masalah, dan pembuatan proyek. Materi dan dokumentasi ditambahkan sesuai pelaksanaan program.</p><div class="skills-actions"><a class="action-primary" href="/digital-skills">Jelajahi pusat Digital Skills ↗</a><a class="action-secondary" href="/galeri">Dokumentasi program →</a></div></div><div class="participant-card"><strong>30</strong><span>PESERTA DIDIK</span><small>SMAN 1 Sooko · ITS × UNICEF</small><div class="participant-orbit"></div></div></div>
-        </section>
-
-        <section class="workspace-view" data-panel="gallery" aria-labelledby="gallery-title" hidden>
-          <div class="view-heading"><div><div class="eyebrow">07 / GALERI</div><h1 id="gallery-title">Dokumentasi visual</h1><p>Potret profil dan dokumentasi kegiatan yang tersedia.</p></div><span class="heading-index">07</span></div>
-          <div class="gallery-grid"><button class="gallery-photo" type="button" data-lightbox data-src="/images/profile-941.webp" data-alt="Potret Raka Aditya Juliantoro"><img src="/images/profile-941.webp" alt="Potret Raka Aditya Juliantoro" loading="lazy"/><span>Potret profil <b>↗</b></span></button><a class="gallery-link glass" href="/galeri"><span class="gallery-symbol">▧</span><div><h2>Galeri & dokumentasi program</h2><p>Lihat dokumentasi visual dan rekaman peluncuran Digital Skills yang tersedia.</p></div><b>↗</b></a></div>
-        </section>
-
         <section class="workspace-view" data-panel="principles" aria-labelledby="principles-title" hidden>
           <div class="view-heading"><div><div class="eyebrow">08 / PRINSIP KERJA</div><h1 id="principles-title">Prinsip dalam berkarya</h1><p>Prinsip yang digunakan saat belajar dan mengembangkan solusi.</p></div><span class="heading-index">08</span></div>
           <div class="principle-grid">{profile.principles.map((principle,index)=><article class="principle-card glass"><span>0{index+1}</span><h2>{principle.title}</h2><p>{principle.text}</p></article>)}</div>
@@ -149,7 +141,7 @@ const views = [
     .home-workspace{--side:252px;display:grid;grid-template-columns:var(--side) minmax(0,1fr);height:100dvh;min-height:560px;overflow:hidden;color:var(--text)}
     .home-sidebar{position:relative;z-index:30;display:flex;flex-direction:column;min-width:0;padding:25px 17px 18px;border-radius:0 26px 26px 0;border-left:0;border-top:0;border-bottom:0;background:color-mix(in srgb,var(--bg2) 78%,transparent);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%)}
     .home-brand{display:flex;align-items:center;gap:12px;padding:2px 8px 28px}.brand-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(140deg,color-mix(in srgb,var(--cyan) 24%,transparent),color-mix(in srgb,var(--violet) 25%,transparent));border:1px solid var(--line);font:800 15px Manrope;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 25px rgba(0,0,0,.12)}.brand-symbol span{color:var(--cyan)}.brand-copy{display:grid;gap:3px}.brand-copy b{font:800 11px Manrope;letter-spacing:.11em}.brand-copy small,.sidebar-label{font:700 8px "JetBrains Mono";letter-spacing:.16em;color:var(--muted)}
-    .sidebar-label{padding:12px 12px 10px}.workspace-nav{display:grid;gap:6px}.workspace-link{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:46px;padding:0 12px;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--muted);text-align:left;cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .35s cubic-bezier(.2,.8,.2,1)}.workspace-link:hover{color:var(--text);background:var(--panel2);transform:translateX(2px)}.workspace-link.is-active{color:var(--text);border-color:color-mix(in srgb,var(--cyan) 24%,var(--line));background:linear-gradient(105deg,color-mix(in srgb,var(--cyan) 15%,transparent),color-mix(in srgb,var(--violet) 9%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.08)}.workspace-icon{width:23px;text-align:center;font-size:17px;color:var(--cyan)}.workspace-label{font-size:12px;font-weight:650}.active-indicator{position:absolute;right:10px;width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+    .sidebar-label{padding:12px 12px 10px}.workspace-nav{display:grid;gap:6px}.workspace-link{text-decoration:none;position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:46px;padding:0 12px;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--muted);text-align:left;cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .35s cubic-bezier(.2,.8,.2,1)}.workspace-link:hover{color:var(--text);background:var(--panel2);transform:translateX(2px)}.workspace-link.is-active{color:var(--text);border-color:color-mix(in srgb,var(--cyan) 24%,var(--line));background:linear-gradient(105deg,color-mix(in srgb,var(--cyan) 15%,transparent),color-mix(in srgb,var(--violet) 9%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.08)}.workspace-icon{width:23px;text-align:center;font-size:17px;color:var(--cyan)}.workspace-label{font-size:12px;font-weight:650}.active-indicator{position:absolute;right:10px;width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
     .sidebar-bottom{margin-top:auto;padding:16px 10px 3px;border-top:1px solid var(--line)}.online-status{display:flex;align-items:center;gap:8px;font:700 8px "JetBrains Mono";letter-spacing:.1em;color:var(--muted)}.online-status i,.portrait-caption i,.eyebrow i{width:7px;height:7px;border-radius:50%;background:#6fe5b1;box-shadow:0 0 12px #6fe5b1}.sidebar-bottom small{display:block;margin-top:9px;color:var(--muted);font-size:9px}
     .workspace-main{display:grid;grid-template-rows:76px minmax(0,1fr) 34px;min-width:0;min-height:0;padding:14px 20px 7px 16px;gap:12px}.workspace-topbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:15px;min-width:0;padding:10px 17px;border-radius:20px}.topbar-context{display:flex;align-items:center;gap:12px}.context-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--cyan) 14%,transparent);color:var(--cyan);font:800 12px Manrope}.topbar-context div{display:grid;gap:2px}.topbar-context small{font:700 8px "JetBrains Mono";letter-spacing:.12em;color:var(--muted)}.topbar-context strong{font:750 14px Manrope}.topbar-tools{display:flex;align-items:center;gap:15px}.topbar-date{font:700 8px "JetBrains Mono";letter-spacing:.12em;color:var(--muted)}.topbar-tools .icon-btn{width:38px;height:38px}
     .workspace-stage{position:relative;min-height:0;overflow:hidden;isolation:isolate}.workspace-view{height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 3px 12px 2px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;view-transition-name:workspace-panel}.workspace-view[hidden]{display:none!important}.workspace-view.is-visible{display:block;animation:panel-arrive .42s cubic-bezier(.2,.8,.2,1) both}.workspace-view::-webkit-scrollbar{width:7px}.workspace-view::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
@@ -334,6 +326,9 @@ const views = [
       links.forEach(link => link.addEventListener("click",() => render(link.dataset.view)));
       document.querySelectorAll("[data-goto]").forEach(control => control.addEventListener("click",event => { if (control.tagName === "A") event.preventDefault(); render(control.dataset.goto); }));
       const hash = location.hash.slice(1);
+      // Digital Skills dan Galeri hanya punya satu halaman; tautan lama diarahkan ke sana.
+      const moved = { skills: "/digital-skills", gallery: "/galeri" };
+      if (moved[hash]) location.replace(moved[hash]);
       if (meta.some(item => item[0] === hash)) {
         active = "overview";
         render(hash);
