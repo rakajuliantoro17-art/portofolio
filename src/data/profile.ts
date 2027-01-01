@@ -28,10 +28,19 @@ export const profile = {
     "Desain visual dan fotografi",
     "Sistem informasi dan inovasi sekolah"
   ],
+  achievements: [
+    { title: "Juara 2 Guru Favorit jenjang SMA/SMK, Kabupaten Mojokerto", text: "Penghargaan Guru Favorit Jawa Pos Radar Mojokerto.", source: "https://radarmojokerto.jawapos.com/berita-terbaru/2412100008/daftar-9-guru-peraih-predikat-guru-favorit-di-kabupaten-mojokerto-ini-rinciannya", sourceLabel: "Daftar peraih penghargaan" },
+    { title: "Profil di Radar Mojokerto", text: "Profesi dengan Peran Multifungsi, 5 Januari 2025.", source: "https://radarmojokerto.jawapos.com/figur/2501050001/profesi-dengan-peran-multifungsi", sourceLabel: "Baca artikel" }
+  ],
+  works: [
+    { title: "E.D.U.AI, Sahabat Transformasi Teknologi Pendidikan", text: "Video karya inovasi di SMAN 1 Sooko.", url: "https://www.youtube.com/watch?v=uUOMPDDxcoI" },
+    { title: "Vokaloka: Sekolah Ini Masih Menunggumu", text: "Lagu Dies Natalis ke-63 SMAN 1 Sooko.", url: "https://www.youtube.com/watch?v=a5cAJMwzylU" },
+    { title: "Kanal YouTube R Aditya MT", text: "Kumpulan video dan karya lainnya.", url: "https://www.youtube.com/@RAdityaMT" }
+  ],
   contact: {
     email: "",
-    instagram: "",
-    youtube: "",
+    instagram: "https://www.instagram.com/raka_aditya_bang/",
+    youtube: "https://www.youtube.com/@RAdityaMT",
     linkedin: ""
   }
 };
