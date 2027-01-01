@@ -1,5 +1,5 @@
 ---
-// Satu-satunya sidebar situs: pil melayang untuk menu utama, bilah yang bisa dilebarkan untuk submenu.
+// Satu-satunya sidebar situs: pil melayang untuk menu utama, launchpad layar penuh untuk submenu Materi.
 import materials from "../data/materials.json";
 const { active = "" } = Astro.props;
 const home = active === "home";
@@ -22,32 +22,31 @@ const current = (item: (typeof items)[number]) => (home ? item.view === "overvie
   <nav>
     {items.map(item => <Fragment>
       <a href={item.href} data-view={home && item.view ? item.view : undefined} aria-current={current(item) ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.d}/></svg><span>{item.label}</span></a>
-      {item.sub && <button class="nav-more" id="navMore" type="button" aria-expanded="false" aria-controls="navSub">Materi <b aria-hidden="true">›</b></button>}
+      {item.sub && <button class="nav-more" id="navMore" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="launchpad">Materi <b aria-hidden="true">›</b></button>}
     </Fragment>)}
   </nav>
   {!home && <button class="icon-btn nav-theme" id="themeToggle" type="button" aria-label="Ganti tema" title="Ganti tema"><span id="themeIcon">◐</span></button>}
 </aside>
-<div class="nav-sub glass" id="navSub" inert>
-  <div class="nav-sub-inner">
-    <small>DIGITAL SKILLS</small>
-    <a href="/digital-skills" aria-current={path === "/digital-skills" ? "page" : undefined}>Beranda program</a>
-    {materials.map(m => <a href={"/digital-skills/materi/" + m.slug} aria-current={path.endsWith("/materi/" + m.slug) ? "page" : undefined}>{m.title}</a>)}
-    <a href="/galeri#rekaman">Rekaman peluncuran</a>
+<dialog class="launchpad" id="launchpad" aria-labelledby="launchTitle">
+  <div class="launch-inner">
+    <h2 id="launchTitle">Materi Digital Skills</h2>
+    <ul>
+      <li><a href="/digital-skills"><span class="launch-art launch-icon">✳</span><span>Beranda program</span></a></li>
+      {materials.map(m => <li><a href={"/digital-skills/materi/" + m.slug} aria-current={path.endsWith("/materi/" + m.slug) ? "page" : undefined}><span class="launch-art"><img src={m.folder + "/slide-01.webp"} alt="" width="1440" height="810" loading="lazy" /></span><span>{m.title}</span></a></li>)}
+      <li><a href="/galeri#rekaman"><span class="launch-art launch-icon">▶</span><span>Rekaman peluncuran</span></a></li>
+    </ul>
+    <button class="launch-close" id="launchClose" type="button">Tutup</button>
   </div>
-</div>
+</dialog>
 
 <script is:inline>
   (() => {
     const more = document.getElementById("navMore");
-    const sub = document.getElementById("navSub");
-    const set = open => { sub.classList.toggle("is-open", open); sub.inert = !open; more.setAttribute("aria-expanded", String(open)); };
-    more.addEventListener("click", () => {
-      set(!sub.classList.contains("is-open"));
-      sub.style.top = Math.max(12, Math.min(more.getBoundingClientRect().top - 90, innerHeight - sub.offsetHeight - 12)) + "px";
-    });
-    document.addEventListener("click", event => { if (!sub.contains(event.target) && !more.contains(event.target)) set(false); });
-    sub.addEventListener("click", event => { if (event.target.closest("a")) set(false); });
-    addEventListener("keydown", event => { if (event.key === "Escape" && sub.classList.contains("is-open")) { set(false); more.focus(); } });
+    const pad = document.getElementById("launchpad");
+    more.addEventListener("click", () => { pad.showModal(); more.setAttribute("aria-expanded", "true"); });
+    pad.addEventListener("close", () => more.setAttribute("aria-expanded", "false"));
+    // Ketuk area kosong, tombol Tutup, atau salah satu ikon untuk menutup. Esc ditangani browser.
+    pad.addEventListener("click", event => { if (event.target.closest("a, .launch-close") || !event.target.closest("li, h2")) pad.close(); });
   })();
 </script>
 
@@ -63,12 +62,21 @@ const current = (item: (typeof items)[number]) => (home ? item.view === "overvie
   .nav-more{min-height:28px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--cyan);font-size:10px;font-weight:700;cursor:pointer}
   .nav-more b{display:inline-block;transition:rotate .25s}.nav-more[aria-expanded="true"]{background:color-mix(in srgb,var(--cyan) 18%,transparent)}.nav-more[aria-expanded="true"] b{rotate:180deg}
   .nav-theme{flex:none}
-  .nav-sub{position:fixed!important;z-index:60;left:calc(var(--rail) - 6px);top:25%;width:0;opacity:0;visibility:hidden;overflow:hidden;border-radius:24px;transition:width .3s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility .3s}
-  .nav-sub.is-open{width:min(270px,calc(100vw - var(--rail) - 6px));opacity:1;visibility:visible;border:1px solid var(--line);background-color:var(--bg2)!important}
-  .nav-sub-inner{display:grid;gap:4px;width:min(270px,calc(100vw - var(--rail) - 6px));padding:14px}
-  .nav-sub small{padding:0 10px 4px;color:var(--cyan);font-size:10px;font-weight:700;letter-spacing:.16em}
-  .nav-sub a{padding:10px;border-radius:14px;color:var(--muted);font-size:13px;line-height:1.35}
-  .nav-sub a:hover,.nav-sub a[aria-current="page"]{color:var(--text);background:color-mix(in srgb,var(--cyan) 16%,transparent)}
+  .launchpad{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow-y:auto;color:#f4f7ff;background:rgba(8,14,30,.72);backdrop-filter:blur(28px) saturate(140%);-webkit-backdrop-filter:blur(28px) saturate(140%)}
+  .launchpad::backdrop{background:transparent}
+  .launchpad[open]{animation:launch-in .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes launch-in{from{opacity:0;transform:scale(1.06)}}
+  .launch-inner{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:40px 20px}
+  .launchpad h2{font:800 clamp(20px,3vw,28px) "Manrope Variable",system-ui,sans-serif;text-align:center;margin:0}
+  .launchpad ul{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:30px 26px;max-width:960px;margin:0;padding:0;list-style:none}
+  .launchpad li{width:clamp(140px,20vw,200px)}
+  .launchpad li a{display:grid;gap:12px;justify-items:center;text-align:center;font-size:13px;font-weight:700;line-height:1.35}
+  .launch-art{width:100%;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;border-radius:18px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.34,1.45,.5,1)}
+  .launch-art img{width:100%;height:100%;object-fit:cover}
+  .launch-icon{font-size:38px}
+  .launchpad li a:hover .launch-art,.launchpad li a:focus-visible .launch-art{transform:translateY(-6px) scale(1.04)}
+  .launchpad li a[aria-current="page"] .launch-art{outline:3px solid var(--cyan);outline-offset:3px}
+  .launch-close{min-height:44px;padding:0 28px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:inherit;font-weight:700;cursor:pointer}
 
   /* Ruang konten: sama untuk beranda dan halaman lain */
   .shell-mode{--side:var(--rail)}
@@ -78,5 +86,5 @@ const current = (item: (typeof items)[number]) => (home ? item.view === "overvie
     :root{--rail:74px}.nav-pill{left:5px;width:62px;padding:8px 4px}.nav-logo{width:38px;height:38px}.nav-pill nav>a{font-size:9px;min-height:48px}
   }
   @media(max-height:640px){.nav-pill nav>a{min-height:42px}.nav-logo{display:none}}
-  @media(prefers-reduced-motion:reduce){.nav-sub,.nav-more b{transition:none}}
+  @media(prefers-reduced-motion:reduce){.launchpad[open]{animation:none}.launch-art,.nav-more b{transition:none}}
 </style>
