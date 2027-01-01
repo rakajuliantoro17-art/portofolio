@@ -3,40 +3,9 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import { profile } from "../data/profile";
 import { projects } from "../data/projects";
 import { youtubeVideos } from "../data/media";
-const views = [
-  { id: "overview", label: "Ikhtisar", icon: "◫", hint: "Ringkasan profil dan aktivitas" },
-  { id: "profile", label: "Profil", icon: "◎", hint: "Biografi dan peran" },
-  { id: "focus", label: "Fokus", icon: "⌘", hint: "Bidang eksplorasi" },
-  { id: "journey", label: "Perjalanan", icon: "↗", hint: "Lintasan pengalaman" },
-  { id: "projects", label: "Proyek", icon: "▦", hint: "Karya dan inisiatif" },
-  { id: "skills", label: "Digital Skills", icon: "✳", hint: "Program pembelajaran", href: "/digital-skills" },
-  { id: "gallery", label: "Galeri", icon: "▧", hint: "Dokumentasi visual", href: "/galeri" },
-  { id: "principles", label: "Prinsip", icon: "◇", hint: "Cara berkarya" },
-  { id: "contact", label: "Kontak", icon: "↗", hint: "Kolaborasi dan jejaring" }
-];
 ---
 <SiteLayout title="Raka Aditya Juliantoro — Belajar. Berkarya. Berdampak." description="Portofolio Raka Aditya Juliantoro: pendidik, Digital Skills Trainer, dan penggiat teknologi kreatif." active="home">
   <div class="home-workspace" id="homeWorkspace">
-    <aside class="home-sidebar glass" aria-label="Navigasi workspace">
-      <a class="home-brand" href="/" aria-label="Kembali ke ikhtisar">
-        <span class="brand-symbol">RA<span>.</span></span>
-        <span class="brand-copy"><b>RAKA ADITYA</b><small>PORTOFOLIO</small></span>
-      </a>
-      <div class="sidebar-label">NAVIGASI</div>
-      <nav class="workspace-nav" aria-label="Menu utama">
-        {views.map((view, index) => view.href
-          ? <a class="workspace-link" href={view.href} aria-label={view.label} title={view.label}><span class="workspace-icon" aria-hidden="true">{view.icon}</span><span class="workspace-label">{view.label}</span></a>
-          : <button class:list={["workspace-link", index === 0 && "is-active"]} type="button" data-view={view.id} aria-label={view.label} aria-current={index === 0 ? "page" : undefined} title={view.label}>
-          <span class="workspace-icon" aria-hidden="true">{view.icon}</span><span class="workspace-label">{view.label}</span>
-          {index === 0 && <i class="active-indicator" aria-hidden="true"></i>}
-        </button>)}
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="online-status"><i></i><span>SITUS AKTIF</span></div>
-        <small>Belajar. Berkarya. Berdampak.</small>
-      </div>
-    </aside>
-
     <section class="workspace-main">
       <header class="workspace-topbar glass">
         <div class="topbar-context"><span class="context-mark">RA.</span><div><small>PORTOFOLIO / <span id="viewIndex">01</span></small><strong id="viewTitle">Ikhtisar</strong></div></div>
@@ -145,10 +114,10 @@ const views = [
     :global(body.home-mode #main){height:100dvh;min-height:0;overflow:hidden}
     :global(body.home-mode .lightbox){z-index:200}
     .home-workspace{--side:252px;display:grid;grid-template-columns:var(--side) minmax(0,1fr);height:100dvh;min-height:560px;overflow:hidden;color:var(--text)}
-    .home-sidebar{position:relative;z-index:30;display:flex;flex-direction:column;min-width:0;padding:25px 17px 18px;border-radius:0 26px 26px 0;border-left:0;border-top:0;border-bottom:0;background:color-mix(in srgb,var(--bg2) 78%,transparent);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%)}
-    .home-brand{display:flex;align-items:center;gap:12px;padding:2px 8px 28px}.brand-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(140deg,color-mix(in srgb,var(--cyan) 24%,transparent),color-mix(in srgb,var(--violet) 25%,transparent));border:1px solid var(--line);font:800 15px Manrope;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 25px rgba(0,0,0,.12)}.brand-symbol span{color:var(--cyan)}.brand-copy{display:grid;gap:3px}.brand-copy b{font:800 11px Manrope;letter-spacing:.11em}.brand-copy small,.sidebar-label{font:700 8px "JetBrains Mono";letter-spacing:.16em;color:var(--muted)}
-    .sidebar-label{padding:12px 12px 10px}.workspace-nav{display:grid;gap:6px}.workspace-link{text-decoration:none;position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:46px;padding:0 12px;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--muted);text-align:left;cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .35s cubic-bezier(.2,.8,.2,1)}.workspace-link:hover{color:var(--text);background:var(--panel2);transform:translateX(2px)}.workspace-link.is-active{color:var(--text);border-color:color-mix(in srgb,var(--cyan) 24%,var(--line));background:linear-gradient(105deg,color-mix(in srgb,var(--cyan) 15%,transparent),color-mix(in srgb,var(--violet) 9%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.08)}.workspace-icon{width:23px;text-align:center;font-size:17px;color:var(--cyan)}.workspace-label{font-size:12px;font-weight:650}.active-indicator{position:absolute;right:10px;width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-    .sidebar-bottom{margin-top:auto;padding:16px 10px 3px;border-top:1px solid var(--line)}.online-status{display:flex;align-items:center;gap:8px;font:700 8px "JetBrains Mono";letter-spacing:.1em;color:var(--muted)}.online-status i,.portrait-caption i,.eyebrow i{width:7px;height:7px;border-radius:50%;background:#6fe5b1;box-shadow:0 0 12px #6fe5b1}.sidebar-bottom small{display:block;margin-top:9px;color:var(--muted);font-size:9px}
+    
+    .brand-copy{display:grid;gap:3px}
+    .workspace-link:hover{color:var(--text);background:var(--panel2);transform:translateX(2px)}.active-indicator{position:absolute;right:10px;width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+    .online-status i,.portrait-caption i,.eyebrow i{width:7px;height:7px;border-radius:50%;background:#6fe5b1;box-shadow:0 0 12px #6fe5b1}
     .workspace-main{display:grid;grid-template-rows:76px minmax(0,1fr) 34px;min-width:0;min-height:0;padding:14px 20px 7px 16px;gap:12px}.workspace-topbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:15px;min-width:0;padding:10px 17px;border-radius:20px}.topbar-context{display:flex;align-items:center;gap:12px}.context-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--cyan) 14%,transparent);color:var(--cyan);font:800 12px Manrope}.topbar-context div{display:grid;gap:2px}.topbar-context small{font:700 8px "JetBrains Mono";letter-spacing:.12em;color:var(--muted)}.topbar-context strong{font:750 14px Manrope}.topbar-tools{display:flex;align-items:center;gap:15px}.topbar-date{font:700 8px "JetBrains Mono";letter-spacing:.12em;color:var(--muted)}.topbar-tools .icon-btn{width:38px;height:38px}
     .workspace-stage{position:relative;min-height:0;overflow:hidden;isolation:isolate}.workspace-view{height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 3px 12px 2px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;view-transition-name:workspace-panel}.workspace-view[hidden]{display:none!important}.workspace-view.is-visible{display:block;animation:panel-arrive .42s cubic-bezier(.2,.8,.2,1) both}.workspace-view::-webkit-scrollbar{width:7px}.workspace-view::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
     .overview-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);align-items:center;gap:25px;min-height:clamp(340px,48vh,510px);padding:clamp(24px,4vw,48px);border-radius:28px;overflow:hidden;isolation:isolate}.overview-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(450px 300px at 5% 10%,color-mix(in srgb,var(--cyan) 14%,transparent),transparent 72%),radial-gradient(440px 320px at 95% 90%,color-mix(in srgb,var(--violet) 16%,transparent),transparent 70%)}.hero-copy{position:relative;z-index:2}.eyebrow,.card-kicker{display:flex;align-items:center;gap:8px;font:700 8px "JetBrains Mono";letter-spacing:.16em;color:var(--cyan)}.hero-copy h1{font:850 clamp(43px,5.2vw,72px)/.99 Manrope;letter-spacing:-.075em;margin:23px 0 18px}.hero-copy h1 em{font-style:normal;background:linear-gradient(95deg,var(--cyan),var(--blue),var(--violet));background-clip:text;color:transparent}.hero-copy>p{max-width:590px;color:var(--muted);font-size:clamp(12px,1.2vw,15px);line-height:1.8}.hero-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;color:var(--muted);font-size:10px}.hero-meta b{color:var(--cyan)}.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:23px}
@@ -168,8 +137,8 @@ const views = [
     @keyframes panel-arrive{from{opacity:0;filter:blur(8px);transform:translateY(12px) scale(.985)}to{opacity:1;filter:blur(0);transform:none}}
     @keyframes panel-morph-out{to{opacity:0;filter:blur(8px);transform:translateY(-7px) scale(.985)}}
     @media(max-width:1150px){.home-workspace{--side:220px}.overview-hero{grid-template-columns:1fr .8fr}.overview-bottom{grid-template-columns:1fr}.quick-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.overview-note{min-height:90px}}
-    @media(max-width:850px){.home-workspace{--side:76px}.home-sidebar{padding:20px 9px 14px;align-items:center;border-radius:0 20px 20px 0}.home-brand{padding:0 0 24px}.brand-copy,.sidebar-label,.workspace-label,.sidebar-bottom small,.online-status span{display:none}.workspace-nav{width:100%;gap:8px}.workspace-link{justify-content:center;padding:0;min-height:46px}.workspace-icon{font-size:19px}.active-indicator{right:7px;top:7px}.sidebar-bottom{width:100%;display:flex;justify-content:center;padding:15px 0 0}.online-status i{width:9px;height:9px}.workspace-main{padding:10px 12px 6px;grid-template-rows:66px minmax(0,1fr) 27px}.overview-hero{min-height:350px;padding:23px;gap:8px}.hero-copy h1{font-size:clamp(38px,6vw,56px)}.hero-portrait{min-height:240px}.portrait-frame{width:min(88%,245px);height:260px}.quick-stat{padding:10px}.quick-stat strong{font-size:9px}.quick-stat small{font-size:8px}.profile-grid,.journey-layout{grid-template-columns:1fr}.focus-grid,.principle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.project-grid{grid-template-columns:1fr}}
-    @media(max-width:600px){.home-workspace{--side:58px}.home-sidebar{padding:15px 5px 12px;border-radius:0 15px 15px 0}.brand-symbol{width:37px;height:37px;border-radius:12px;font-size:13px}.home-brand{padding-bottom:18px}.workspace-nav{gap:6px}.workspace-link{min-height:43px;border-radius:12px}.workspace-icon{font-size:17px}.workspace-main{padding:8px 8px 5px;grid-template-rows:59px minmax(0,1fr) 24px;gap:8px}.workspace-topbar{padding:8px 10px;border-radius:15px}.context-mark{width:31px;height:31px}.topbar-context strong{font-size:12px}.topbar-context small{font-size:7px}.topbar-date{display:none}.topbar-tools{gap:5px}.topbar-tools .icon-btn{width:35px;height:35px}.overview-hero{grid-template-columns:1fr;min-height:0;padding:22px 18px 18px;gap:5px}.hero-copy h1{font-size:clamp(39px,10vw,56px);margin:16px 0 12px}.hero-copy>p{font-size:11px;margin:0}.hero-meta{font-size:8px;margin-top:8px}.hero-actions{margin-top:14px}.action-primary,.action-secondary{min-height:39px;padding:8px 12px;font-size:9px}.hero-portrait{min-height:185px;margin-top:5px}.portrait-frame{width:145px;height:180px}.portrait-orbit{width:210px}.orbit-two{width:180px}.portrait-caption{bottom:0;font-size:7px;padding:6px 10px}.hero-index{right:14px;top:13px;font-size:8px}.overview-bottom{margin-top:8px;gap:8px}.quick-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.quick-stat{min-height:76px;padding:9px}.stat-icon{width:28px;height:21px;font-size:7px}.quick-stat strong{font-size:9px;margin-top:5px}.quick-stat small{font-size:8px}.overview-note{padding:12px;align-items:flex-start;flex-direction:column;gap:7px}.overview-note h2{font-size:12px}.overview-note p{font-size:8px}.view-heading{margin:8px 2px 16px}.view-heading h1{font-size:29px}.view-heading p{font-size:10px}.heading-index{font-size:24px}.content-card{padding:16px;border-radius:17px}.content-card h2{font-size:15px}.content-card p{font-size:10px}.focus-grid,.principle-grid{grid-template-columns:1fr}.focus-card,.principle-card{min-height:150px;padding:18px}.journey-layout{padding:17px;gap:22px}.journey-intro h2{font-size:20px}.journey-timeline h3{font-size:13px}.journey-timeline p{font-size:10px}.project-tile{grid-template-columns:.65fr 1.35fr;min-height:175px}.project-art{padding:12px}.project-art b{font-size:11px}.project-info{padding:12px}.project-info h2{font-size:12px}.project-info p{font-size:9px}.skills-feature{grid-template-columns:1fr;padding:19px;gap:15px}.skills-copy h2{font-size:24px}.skills-copy p{font-size:10px}.participant-card{min-height:155px}.participant-card strong{font-size:57px}.gallery-grid{grid-template-columns:1fr}.gallery-photo{min-height:230px}.gallery-link{padding:17px}.gallery-link h2{font-size:14px}.gallery-link p{font-size:9px}.contact-workspace{min-height:400px;padding:24px}.contact-workspace h1{font-size:37px}.contact-workspace>p{font-size:11px}.contact-foot{gap:6px;font-size:6px;margin-top:35px}.workspace-footer{font-size:6px}.workspace-footer span:last-child{display:none}}
+    @media(max-width:850px){.home-workspace{--side:76px}.home-sidebar{padding:20px 9px 14px;align-items:center;border-radius:0 20px 20px 0}.workspace-link{justify-content:center;padding:0;min-height:46px}.online-status i{width:9px;height:9px}.workspace-main{padding:10px 12px 6px;grid-template-rows:66px minmax(0,1fr) 27px}.overview-hero{min-height:350px;padding:23px;gap:8px}.hero-copy h1{font-size:clamp(38px,6vw,56px)}.hero-portrait{min-height:240px}.portrait-frame{width:min(88%,245px);height:260px}.quick-stat{padding:10px}.quick-stat strong{font-size:9px}.quick-stat small{font-size:8px}.profile-grid,.journey-layout{grid-template-columns:1fr}.focus-grid,.principle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.project-grid{grid-template-columns:1fr}}
+    @media(max-width:600px){.home-workspace{--side:58px}.home-sidebar{padding:15px 5px 12px;border-radius:0 15px 15px 0}.workspace-link{min-height:43px;border-radius:12px}.workspace-main{padding:8px 8px 5px;grid-template-rows:59px minmax(0,1fr) 24px;gap:8px}.workspace-topbar{padding:8px 10px;border-radius:15px}.context-mark{width:31px;height:31px}.topbar-context strong{font-size:12px}.topbar-context small{font-size:7px}.topbar-date{display:none}.topbar-tools{gap:5px}.topbar-tools .icon-btn{width:35px;height:35px}.overview-hero{grid-template-columns:1fr;min-height:0;padding:22px 18px 18px;gap:5px}.hero-copy h1{font-size:clamp(39px,10vw,56px);margin:16px 0 12px}.hero-copy>p{font-size:11px;margin:0}.hero-meta{font-size:8px;margin-top:8px}.hero-actions{margin-top:14px}.action-primary,.action-secondary{min-height:39px;padding:8px 12px;font-size:9px}.hero-portrait{min-height:185px;margin-top:5px}.portrait-frame{width:145px;height:180px}.portrait-orbit{width:210px}.orbit-two{width:180px}.portrait-caption{bottom:0;font-size:7px;padding:6px 10px}.hero-index{right:14px;top:13px;font-size:8px}.overview-bottom{margin-top:8px;gap:8px}.quick-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.quick-stat{min-height:76px;padding:9px}.stat-icon{width:28px;height:21px;font-size:7px}.quick-stat strong{font-size:9px;margin-top:5px}.quick-stat small{font-size:8px}.overview-note{padding:12px;align-items:flex-start;flex-direction:column;gap:7px}.overview-note h2{font-size:12px}.overview-note p{font-size:8px}.view-heading{margin:8px 2px 16px}.view-heading h1{font-size:29px}.view-heading p{font-size:10px}.heading-index{font-size:24px}.content-card{padding:16px;border-radius:17px}.content-card h2{font-size:15px}.content-card p{font-size:10px}.focus-grid,.principle-grid{grid-template-columns:1fr}.focus-card,.principle-card{min-height:150px;padding:18px}.journey-layout{padding:17px;gap:22px}.journey-intro h2{font-size:20px}.journey-timeline h3{font-size:13px}.journey-timeline p{font-size:10px}.project-tile{grid-template-columns:.65fr 1.35fr;min-height:175px}.project-art{padding:12px}.project-art b{font-size:11px}.project-info{padding:12px}.project-info h2{font-size:12px}.project-info p{font-size:9px}.skills-feature{grid-template-columns:1fr;padding:19px;gap:15px}.skills-copy h2{font-size:24px}.skills-copy p{font-size:10px}.participant-card{min-height:155px}.participant-card strong{font-size:57px}.gallery-grid{grid-template-columns:1fr}.gallery-photo{min-height:230px}.gallery-link{padding:17px}.gallery-link h2{font-size:14px}.gallery-link p{font-size:9px}.contact-workspace{min-height:400px;padding:24px}.contact-workspace h1{font-size:37px}.contact-workspace>p{font-size:11px}.contact-foot{gap:6px;font-size:6px;margin-top:35px}.workspace-footer{font-size:6px}.workspace-footer span:last-child{display:none}}
     @media(max-height:740px) and (min-width:851px){.overview-hero{min-height:300px;padding:25px}.hero-copy h1{font-size:49px;margin:14px 0}.hero-portrait{min-height:240px}.portrait-frame{height:240px;width:220px}.overview-bottom{margin-top:8px}.quick-stat{padding:9px}.workspace-main{grid-template-rows:66px minmax(0,1fr) 25px}.workspace-stage .view-heading{margin-bottom:14px}}
     @media(prefers-reduced-motion:reduce){.workspace-link,.project-tile,.action-primary,.action-secondary{transition:none}.workspace-view.is-visible{animation:none}}
     @media(prefers-reduced-transparency:reduce){.home-sidebar,.workspace-topbar,.glass{backdrop-filter:none;-webkit-backdrop-filter:none}}
@@ -189,15 +158,15 @@ const views = [
     .bio-card .role-list div{font-size:14px;line-height:1.6}.bio-card .role-list b{font-size:12px;line-height:1.9}
     .bio-video{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:20px;align-items:center}.bio-video .video-frame{margin:0}.bio-video .text-link{font-size:14px;min-height:44px}
     @media(max-width:1000px){.bio-dash{grid-template-columns:1fr}.bio-id{display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:14px;align-items:center}.bio-id img{height:180px}.bio-id h2{margin-top:0}.bio-actions{grid-column:1/-1;grid-template-columns:1fr 1fr}.bio-video{grid-template-columns:1fr}}
-    @media(max-width:850px){.home-workspace{--side:80px}.home-sidebar{padding-inline:4px}.workspace-link{flex-direction:column;justify-content:center;gap:2px;min-height:48px}.workspace-label{display:block;font-size:9px;line-height:1.15;text-align:center}.workspace-nav{gap:3px}}
+    @media(max-width:850px){.home-workspace{--side:80px}.home-sidebar{padding-inline:4px}}
     @media(max-width:600px){.home-workspace{--side:68px}.bio-id{grid-template-columns:96px minmax(0,1fr);padding:11px}.bio-id img{height:120px}.bio-id h2{font-size:16px}.bio-id p{font-size:12px}.bio-actions button{font-size:12px}.bio-tiles{grid-template-columns:1fr}.bio-tiles>div{display:grid;grid-template-columns:1fr auto;align-items:center}.bio-tiles dd{grid-row:1/3;grid-column:2;text-align:right;font-size:17px}.bio-card{padding:15px}.bio-row{grid-template-columns:1fr;gap:4px}}
-    @media(max-height:700px) and (max-width:850px){.home-sidebar{overflow-y:auto}.sidebar-bottom{display:none}}
+    @media(max-height:700px) and (max-width:850px){}
   
     /* Readability pass — workspace dashboard */
-    .workspace-label{font-size:14px}
-    .workspace-link{min-height:50px}
-    .sidebar-label,.brand-copy small,.sidebar-bottom small{font-size:11px}
-    .online-status{font-size:10px}
+    
+    
+    
+    
     .topbar-context small,.topbar-date{font-size:10px}
     .topbar-context strong{font-size:16px}
     .eyebrow,.card-kicker{font-size:11px;letter-spacing:.14em}
@@ -227,13 +196,13 @@ const views = [
     .bio-video .text-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 17px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);font-size:14px;font-weight:700;color:var(--text);text-decoration:none;transition:transform .2s,border-color .2s}
     .bio-video .text-link:hover{transform:translateY(-2px);border-color:var(--cyan)}
     @media(max-width:850px){
-      .workspace-label{font-size:11px}
-      .workspace-link{min-height:52px}
+      
+      
       .quick-stat strong{font-size:13px}
       .quick-stat small{font-size:11px}
     }
     @media(max-width:600px){
-      .workspace-label{font-size:10px}
+      
       .hero-copy>p,.view-heading p,.overview-note p,.bio-card p,.focus-card p,.principle-card p,.journey-timeline p,.skills-copy p,.gallery-link p,.contact-workspace>p{font-size:14px}
       .quick-stat strong{font-size:12px}
       .quick-stat small{font-size:11px}
@@ -258,16 +227,16 @@ const views = [
     .home-workspace :is(.workspace-link,.gallery-link,.quick-stat-link){min-height:52px}
     @media(min-width:851px){
       .home-workspace{--side:270px}
-      .home-sidebar{padding-inline:20px}
+      
       .workspace-main{padding:18px 24px 10px 20px;gap:14px}
-      .workspace-label{font-size:14px}
+      
       .hero-copy>p,.view-heading p,.bio-card p,.content-card p,.project-info p,.contact-workspace>p{font-size:16px}
       .workspace-footer{font-size:12px}
     }
     @media(max-width:850px){
       .home-workspace{font-size:15px}
       .home-workspace :is(.hero-copy>p,.view-heading p,.bio-card p,.content-card p,.project-info p,.contact-workspace>p){font-size:15px}
-      .home-workspace .workspace-label{font-size:11px}
+      
       .home-workspace .workspace-footer{font-size:10px}
     }
     @media(max-width:600px){
@@ -276,7 +245,7 @@ const views = [
     }
 
     /* Label menu di HP harus muat di dalam sidebar */
-    @media(max-width:600px){.home-workspace .workspace-nav .workspace-link .workspace-label{font-size:9px;letter-spacing:0}}
+    @media(max-width:600px){}
   </style>
 
   <script is:inline>
@@ -309,14 +278,6 @@ const views = [
             link.classList.toggle("is-active", selected);
             if (selected) link.setAttribute("aria-current","page");
             else link.removeAttribute("aria-current");
-            const indicator = link.querySelector(".active-indicator");
-            if (indicator) indicator.remove();
-            if (selected) {
-              const dot = document.createElement("i");
-              dot.className = "active-indicator";
-              dot.setAttribute("aria-hidden","true");
-              link.append(dot);
-            }
           });
           title.textContent = found[1];
           index.textContent = found[2];
@@ -331,7 +292,7 @@ const views = [
         }
         history.replaceState(null,"","#"+id);
       };
-      links.forEach(link => link.addEventListener("click",() => render(link.dataset.view)));
+      links.forEach(link => link.addEventListener("click",event => { event.preventDefault(); const id = link.dataset.view; history.replaceState(null,"",id === "overview" ? location.pathname : "#" + id); render(id); }));
       document.querySelectorAll("[data-goto]").forEach(control => control.addEventListener("click",event => { if (control.tagName === "A") event.preventDefault(); render(control.dataset.goto); }));
       const hash = location.hash.slice(1);
       // Digital Skills dan Galeri hanya punya satu halaman; tautan lama diarahkan ke sana.

@@ -1,0 +1,82 @@
+---
+// Satu-satunya sidebar situs: pil melayang untuk menu utama, bilah yang bisa dilebarkan untuk submenu.
+import materials from "../data/materials.json";
+const { active = "" } = Astro.props;
+const home = active === "home";
+const path = Astro.url.pathname.replace(/\/$/, "");
+const items = [
+  { view: "overview", href: "/", label: "Ikhtisar", d: "M4 11.5 12 5l8 6.5V20h-5v-5H9v5H4z" },
+  { view: "profile", href: "/#profile", label: "Profil", d: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c1-3.5 4-5 7.5-5s6.5 1.5 7.5 5" },
+  { view: "focus", href: "/#focus", label: "Fokus", d: "M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" },
+  { view: "journey", href: "/#journey", label: "Jejak", d: "M4 17l5-6 4 3 7-8M15 6h5v5" },
+  { view: "projects", href: "/#projects", label: "Proyek", key: "projects", d: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" },
+  { href: "/digital-skills", label: "Skills", key: "skills", sub: true, d: "M3 9l9-5 9 5-9 5zM7 11.5V16c3 2.5 7 2.5 10 0v-4.5" },
+  { href: "/galeri", label: "Galeri", key: "gallery", d: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01" },
+  { view: "principles", href: "/#principles", label: "Prinsip", d: "M12 3l8 9-8 9-8-9z" },
+  { view: "contact", href: "/#contact", label: "Kontak", d: "M4 6h16v12H4zM4 7l8 6 8-6" }
+];
+const current = (item: (typeof items)[number]) => (home ? item.view === "overview" : item.key === active);
+---
+<aside class="nav-pill glass" aria-label="Navigasi utama">
+  <a class="nav-logo" href="/" aria-label="Raka Aditya Juliantoro — Beranda">RA<i>.</i></a>
+  <nav>
+    {items.map(item => <Fragment>
+      <a href={item.href} data-view={home && item.view ? item.view : undefined} aria-current={current(item) ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.d}/></svg><span>{item.label}</span></a>
+      {item.sub && <button class="nav-more" id="navMore" type="button" aria-expanded="false" aria-controls="navSub">Materi <b aria-hidden="true">›</b></button>}
+    </Fragment>)}
+  </nav>
+  {!home && <button class="icon-btn nav-theme" id="themeToggle" type="button" aria-label="Ganti tema" title="Ganti tema"><span id="themeIcon">◐</span></button>}
+</aside>
+<div class="nav-sub glass" id="navSub" inert>
+  <div class="nav-sub-inner">
+    <small>DIGITAL SKILLS</small>
+    <a href="/digital-skills" aria-current={path === "/digital-skills" ? "page" : undefined}>Beranda program</a>
+    {materials.map(m => <a href={"/digital-skills/materi/" + m.slug} aria-current={path.endsWith("/materi/" + m.slug) ? "page" : undefined}>{m.title}</a>)}
+    <a href="/galeri#rekaman">Rekaman peluncuran</a>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const more = document.getElementById("navMore");
+    const sub = document.getElementById("navSub");
+    const set = open => { sub.classList.toggle("is-open", open); sub.inert = !open; more.setAttribute("aria-expanded", String(open)); };
+    more.addEventListener("click", () => {
+      set(!sub.classList.contains("is-open"));
+      sub.style.top = Math.max(12, Math.min(more.getBoundingClientRect().top - 90, innerHeight - sub.offsetHeight - 12)) + "px";
+    });
+    document.addEventListener("click", event => { if (!sub.contains(event.target) && !more.contains(event.target)) set(false); });
+    sub.addEventListener("click", event => { if (event.target.closest("a")) set(false); });
+    addEventListener("keydown", event => { if (event.key === "Escape" && sub.classList.contains("is-open")) { set(false); more.focus(); } });
+  })();
+</script>
+
+<style is:global>
+  :root{--rail:112px}
+  .nav-pill{position:fixed!important;z-index:60;left:12px;top:50%;translate:0 -50%;width:86px;max-height:calc(100dvh - 20px);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 7px;overflow:hidden auto;scrollbar-width:none;border-radius:999px;border:1px solid var(--line)}
+  .nav-logo{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--line);font:800 14px "Manrope Variable",system-ui,sans-serif}.nav-logo i{font-style:normal;color:var(--cyan)}
+  .nav-pill nav{display:grid;gap:3px;width:100%}
+  .nav-pill nav>a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:50px;border-radius:999px;color:var(--muted);font-size:10.5px;font-weight:700;line-height:1.1;transition:background .2s,color .2s}
+  .nav-pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .nav-pill nav>a:hover{color:var(--text);background:var(--panel2)}
+  .nav-pill nav>a[aria-current="page"]{color:var(--text);background:color-mix(in srgb,var(--cyan) 22%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cyan) 45%,transparent)}
+  .nav-more{min-height:28px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--cyan);font-size:10px;font-weight:700;cursor:pointer}
+  .nav-more b{display:inline-block;transition:rotate .25s}.nav-more[aria-expanded="true"]{background:color-mix(in srgb,var(--cyan) 18%,transparent)}.nav-more[aria-expanded="true"] b{rotate:180deg}
+  .nav-theme{flex:none}
+  .nav-sub{position:fixed!important;z-index:60;left:calc(var(--rail) - 6px);top:25%;width:0;opacity:0;visibility:hidden;overflow:hidden;border-radius:24px;transition:width .3s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility .3s}
+  .nav-sub.is-open{width:min(270px,calc(100vw - var(--rail) - 6px));opacity:1;visibility:visible;border:1px solid var(--line);background-color:var(--bg2)!important}
+  .nav-sub-inner{display:grid;gap:4px;width:min(270px,calc(100vw - var(--rail) - 6px));padding:14px}
+  .nav-sub small{padding:0 10px 4px;color:var(--cyan);font-size:10px;font-weight:700;letter-spacing:.16em}
+  .nav-sub a{padding:10px;border-radius:14px;color:var(--muted);font-size:13px;line-height:1.35}
+  .nav-sub a:hover,.nav-sub a[aria-current="page"]{color:var(--text);background:color-mix(in srgb,var(--cyan) 16%,transparent)}
+
+  /* Ruang konten: sama untuk beranda dan halaman lain */
+  .shell-mode{--side:var(--rail)}
+  body.home-mode .home-workspace{--side:var(--rail);grid-template-columns:var(--side) minmax(0,1fr)}
+  body.home-mode .workspace-main{grid-column:2}
+  @media(max-width:600px){
+    :root{--rail:74px}.nav-pill{left:5px;width:62px;padding:8px 4px}.nav-logo{width:38px;height:38px}.nav-pill nav>a{font-size:9px;min-height:48px}
+  }
+  @media(max-height:640px){.nav-pill nav>a{min-height:42px}.nav-logo{display:none}}
+  @media(prefers-reduced-motion:reduce){.nav-sub,.nav-more b{transition:none}}
+</style>
