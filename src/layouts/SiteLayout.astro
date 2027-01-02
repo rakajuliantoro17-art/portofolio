@@ -214,7 +214,7 @@ const shell = active !== "home" && active !== "office";
   <div class="liquid-bg" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="page-glitter" id="pageGlitter" aria-hidden="true"></div>
   <a class="skip" href="#main">Lewati ke konten</a>
-  {(shell || active === "home") && <SideNav active={active} />}
+  <SideNav active={active} />
   {!shell && (
   <header class="topbar glass">
     <a class="brand" href="/" aria-label="Raka Aditya Juliantoro — Beranda">RA<b>.</b></a>
@@ -222,7 +222,7 @@ const shell = active !== "home" && active !== "office";
       {nav.map(item => <a href={item.href} aria-current={active === item.key ? "page" : undefined}>{item.label}</a>)}
     </nav>
     <div class="navtools">
-      <button class="icon-btn" id={active === "home" ? "legacyThemeToggle" : "themeToggle"} type="button" aria-label="Ganti tema" title="Tema"><span id={active === "home" ? "legacyThemeIcon" : "themeIcon"}>◐</span></button>
+      <button class="icon-btn" id={!shell ? "legacyThemeToggle" : "themeToggle"} type="button" aria-label="Ganti tema" title="Tema"><span id={!shell ? "legacyThemeIcon" : "themeIcon"}>◐</span></button>
       <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Buka navigasi">☰</button>
     </div>
   </header>

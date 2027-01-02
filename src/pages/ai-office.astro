@@ -25,22 +25,15 @@ const hierarchy = [
 ---
 <SiteLayout title="AI Agent Office — Raka Aditya Juliantoro" description="Ruang operasi 12 audit agent untuk pemantauan read-only portal PINTUKU." active="office" robots="noindex, nofollow, noarchive">
 <main class="office">
-<aside class="office-sidebar" aria-label="Navigasi dashboard AI Office">
-  <a class="sidebar-brand" href="#dashboard-home"><span class="brand-mark">AO</span><span><b>AI OFFICE</b><small>OPERATIONS CENTER</small></span></a>
-  <a class="sidebar-home" href="/" title="Kembali ke portofolio" aria-label="Kembali ke portofolio"><span aria-hidden="true">←</span><b>Portofolio</b></a>
-  <div class="sidebar-caption">WORKSPACE</div>
-  <nav class="office-nav" aria-label="Menu utama">
-    <button class="nav-item active" type="button" data-view="overview" aria-label="Ikhtisar" title="Ikhtisar"><span>◫</span><b>Ikhtisar</b></button>
-    <button class="nav-item" type="button" data-view="agents" aria-label="Kinerja Agen" title="Kinerja Agen"><span>▦</span><b>Kinerja Agen</b><i>12</i></button>
-    <button class="nav-item" type="button" data-view="floor" aria-label="Struktur dan Lantai Kerja" title="Struktur & Lantai"><span>▤</span><b>Struktur & Lantai</b></button>
-    <button class="nav-item" type="button" data-view="intelligence" aria-label="KPI dan Insight" title="KPI & Insight"><span>⌁</span><b>KPI & Insight</b></button>
-    <button class="nav-item" type="button" data-view="regulations" aria-label="Regulasi Pendidikan" title="Regulasi"><span>§</span><b>Regulasi</b></button>
-    <button class="nav-item" type="button" data-view="findings" aria-label="Temuan Audit" title="Temuan Audit"><span>◈</span><b>Temuan Audit</b></button>
-  </nav>
-  <button class="sidebar-collapse" id="sidebar-toggle" type="button" aria-label="Ciutkan panel navigasi" aria-pressed="false" title="Ciutkan navigasi">‹ <span>Ciutkan panel</span></button>
-  <div class="sidebar-bottom"><span class="sidebar-status"><i></i> RULE-BASED ENGINE</span><small>READ-ONLY · HUMAN REVIEW</small><a href="https://sookosip.vercel.app" target="_blank" rel="noreferrer">PINTUKU ↗</a></div>
-</aside>
 <div class="office-content" id="dashboard-home">
+  <nav class="office-tabs glass" aria-label="Bagian AI Office">
+    <button type="button" data-view="overview">Ikhtisar</button>
+    <button type="button" data-view="agents">Kinerja Agen</button>
+    <button type="button" data-view="floor">Struktur & Lantai</button>
+    <button type="button" data-view="intelligence">KPI & Insight</button>
+    <button type="button" data-view="regulations">Regulasi</button>
+    <button type="button" data-view="findings">Temuan Audit</button>
+  </nav>
 <header class="hero"><div><div class="eyebrow">● PILOT PROTOTYPE · PUBLIC KPI READ-ONLY</div><h1>AI Agent <span>Office</span></h1><p>12 agen pemeriksa berbasis aturan memindai halaman publik dan source code PINTUKU. Temuan adalah indikator awal yang wajib diverifikasi manusia.</p><div class="tags"><b>READ-ONLY ACCESS</b><b>12 RULE-BASED AGENTS</b><b>4 DAILY SHIFTS · WIB</b><b>HUMAN REVIEW REQUIRED</b></div></div><div class="score glass"><small>ORCHESTRATOR · SYSTEM ONLINE</small><strong id="health-score">--<i>/100</i></strong><label>HEURISTIC AUDIT SCORE</label><div class="track"><i id="score-bar"></i></div><small>Last scan <b id="last-scan">Belum ada</b></small></div></header>
 <div class="toolbar glass"><div><small>AUDIT TARGET</small><strong>SMAN 1 Sooko · PINTUKU</strong><a href="https://sookosip.vercel.app" target="_blank" rel="noreferrer">sookosip.vercel.app ↗</a></div><div><small>ENGINE STATUS</small><strong id="engine-status">Menghubungkan...</strong></div><button id="run-audit" type="button">▶ Jalankan audit</button></div>
 <div class="schedule-strip glass"><strong>DAILY AGENT SHIFT</strong><span>07:00 · 10:00 · 13:00 · 16:00 WIB</span><span id="office-clock">--:--:-- WIB</span><span id="next-shift">Menghitung jadwal berikutnya...</span></div>
@@ -72,7 +65,7 @@ const hierarchy = [
 <details class="tech glass"><summary>Tampilan teknis: struktur jabatan, lantai kerja, dan telemetri</summary><div class="tech-body">
 <div class="section-title"><div><div class="eyebrow">ORGANIZATION / 6 LEVELS</div><h2>Struktur jabatan & garis komando</h2><p>Hierarki kewenangan dari level operasional hingga C-Level. Setiap jabatan memiliki ruang lingkup dan atasan yang jelas.</p></div></div>
 <section class="hierarchy glass">{hierarchy.map((h,i)=><article class="hierarchy-row"><b>{String(i+1).padStart(2,"0")}</b><div><small>{h.level}</small><strong>{h.title}</strong><p>{h.desc}</p></div></article>)}</section>
-<div class="section-title"><div><div class="eyebrow">THE FLOOR / 12 EMPLOYEES</div><h2>Ruang kerja digital</h2><p>Urutan meja mengikuti jenjang dari operator hingga pimpinan; garis atasan ditampilkan pada setiap karyawan.</p></div><small>PIXEL ART · LIVE STATUS</small></div>
+<div class="section-title"><div><div class="eyebrow">THE FLOOR / 12 EMPLOYEES</div><h2>Ruang kerja digital</h2><p>Dua belas agen bekerja di satu ruang kantor animasi.</p><button class="open-office" type="button" onclick="document.querySelector('#office-float [data-of=full]')?.click()">Buka Kantor AI ⤢</button></div></div>
 <section class="floor glass"><div class="ceiling"><span>✦ PINTUKU AUDIT LAB</span><span>FLOOR 01 · 12 DESKS</span></div><div class="window">✦　·　✧　　　·　✦　·　　✧<div class="city"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <div class="desks">{agents.map((a,i)=><article class="employee" data-agent={a[0]} style={"--c:"+a[3]}><div class="emp-head"><small>DESK {String(i+1).padStart(2,"0")}</small><b data-state>STANDBY</b></div><div class="scene"><div class="person"><svg viewBox="0 0 48 56" aria-hidden="true"><rect x="13" y="3" width="22" height="5" fill="#26314b"/><rect x="9" y="8" width="30" height="5" fill="#26314b"/><rect x="8" y="13" width="32" height="17" fill="#e6b18e"/><rect x="11" y="13" width="5" height="5" fill="#26314b"/><rect x="32" y="13" width="6" height="5" fill="#26314b"/><rect x="15" y="20" width="4" height="4" fill="#26314b"/><rect x="29" y="20" width="4" height="4" fill="#26314b"/><rect x="20" y="27" width="9" height="3" fill="#9b5c61"/><rect x="9" y="31" width="30" height="16" fill="var(--c)"/><rect x="4" y="33" width="6" height="13" fill="#e6b18e"/><rect x="38" y="33" width="6" height="13" fill="#e6b18e"/><rect x="13" y="47" width="8" height="7" fill="#26314b"/><rect x="27" y="47" width="8" height="7" fill="#26314b"/></svg></div><div class="desk"><div class="monitor"><i></i><i></i><i></i></div></div></div><strong>{a[1]}</strong><span>{a[2]}</span><small class="grade">{a[4]}</small><p class="reports-to">Atasan: {a[5]}</p><p>{a[6]}</p><div class="progress"><i data-progress></i></div></article>)}</div><div class="ceiling floor-foot"><span>◈ MAIN OPERATIONS</span><span>SECURE NETWORK · READ ONLY</span></div></section>
 <div class="legend"><span>● Running</span><span>● Completed</span><span>● Standby</span><em>Animasi meja adalah simulasi visual; RUNNING hanya saat audit nyata.</em></div>
@@ -499,7 +492,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
  sidebarToggle?.addEventListener("click",()=>{const collapsed=document.querySelector(".office").classList.toggle("sidebar-collapsed");sidebarToggle.setAttribute("aria-pressed",String(collapsed));sidebarToggle.setAttribute("aria-label",collapsed?"Perluas panel navigasi":"Ciutkan panel navigasi");sidebarToggle.title=collapsed?"Perluas navigasi":"Ciutkan navigasi";sidebarToggle.querySelector("span").textContent=collapsed?"Perluas panel":"Ciutkan panel";sidebarToggle.firstChild.textContent=collapsed?"› ":"‹ ";});
 
  const dashboardViews={
-  overview:[".hero",".toolbar",".schedule-strip",".agent-work .mgmt"],
+  overview:[".hero",".toolbar",".schedule-strip",".agent-work .mgmt",".agent-operations"],
   agents:[".agent-work .agent-grid-title","#agent-work-grid",".agent-work-note"],
   floor:[".tech"],
   intelligence:[".intel"],
@@ -516,7 +509,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
   if(heading)heading.remove();
   const titles={overview:["OVERVIEW / SYSTEM STATUS","AI Agent Office","Ringkasan operasional dan status pemeriksaan terbaru."],agents:["WORKFORCE / PERFORMANCE","Kinerja 12 Agen","KPI, jobdesk, hasil pemeriksaan, dan tindak lanjut per agen."],floor:["ORGANIZATION / WORKSPACE","Struktur & Lantai Kerja","Hierarki jabatan, workstation, dan telemetri operasional."],intelligence:["BUSINESS INTELLIGENCE / PUBLIC DATA","KPI & Insight","Snapshot KPI publik dan rekomendasi berbasis bukti."],regulations:["POLICY MONITORING / HUMAN REVIEW","Regulasi Pendidikan","Pemantauan sumber resmi dan antrean telaah manusia."],findings:["AUDIT / EVIDENCE","Temuan Audit","Daftar temuan, tingkat prioritas, bukti, dan rekomendasi."]};
   const [eyebrow,title,desc]=titles[view],content=document.querySelector(".office-content");
-  if(view!=="overview"){const h=document.createElement("header");h.className="office-page-heading";h.innerHTML='<div><div class="eyebrow"></div><h1></h1><p></p></div>';h.querySelector(".eyebrow").textContent=eyebrow;h.querySelector("h1").textContent=title;h.querySelector("p").textContent=desc;content.prepend(h);}
+  if(view!=="overview"){const h=document.createElement("header");h.className="office-page-heading";h.innerHTML='<div><div class="eyebrow"></div><h1></h1><p></p></div>';h.querySelector(".eyebrow").textContent=eyebrow;h.querySelector("h1").textContent=title;h.querySelector("p").textContent=desc;content.querySelector(".office-tabs").after(h);}
   if(view==="floor"){const tech=document.querySelector(".tech");if(tech)tech.open=true;}
   content.scrollTop=0;
   if(focus)navButtons.find(b=>b.dataset.view===view)?.focus();
@@ -712,6 +705,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.dataset.mode==="
 .ops-disclaimer{font:8px/1.7 "JetBrains Mono";color:var(--muted);margin-top:10px}
 @media(max-width:1100px){.ops-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.ops-overview{grid-template-columns:1fr 1fr}.ops-overview article:last-child{grid-column:1/-1}.ops-grid{grid-template-columns:1fr}.ops-activity-meta{display:grid;gap:4px}}
+/* Menu utama memakai pil situs; bagian AI Office memakai satu bilah tab */
+body.office-mode .office{display:block;width:100%;max-width:none;margin:0;padding:0 0 0 var(--rail)}
+.office-tabs{position:sticky;top:0;z-index:25;display:flex;gap:4px;width:fit-content;max-width:100%;margin:0 auto 22px;padding:6px;overflow-x:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:999px}
+.office-tabs button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:700 12px Manrope,sans-serif;white-space:nowrap;cursor:pointer}
+.office-tabs button:hover{color:var(--text)}.office-tabs button.active{color:var(--text);background:color-mix(in srgb,var(--cyan) 24%,transparent)}
+body.office-mode .office-content{padding-top:14px}
+.office .floor{display:none!important}
+.open-office{margin-top:12px;min-height:46px;padding:0 24px;border-radius:999px;border:1px solid var(--cyan);background:color-mix(in srgb,var(--cyan) 18%,transparent);color:var(--text);font-weight:700;cursor:pointer}
 </style>
 
 </SiteLayout>
