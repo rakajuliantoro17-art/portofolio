@@ -32,17 +32,27 @@ const stages = [
   </section>
   <section class="wrap wrap-section" id="kerangka">
     <div class="section-head"><div class="eyebrow">01 / Learning framework</div><h2>Kerangka proses belajar.</h2><p>Alur ini merupakan kerangka kerja pendampingan. Urutan dan aktivitas dapat disesuaikan dengan kebutuhan peserta serta materi program.</p></div>
-    <div class="grid two">{stages.map(stage=><article class="card glass"><div class="number">{stage.n}</div><h3>{stage.title}</h3><p>{stage.text}</p></article>)}</div>
+    <details class="more"><summary>Tampilkan tahapan belajar</summary><div class="grid two">{stages.map(stage=><article class="card glass"><div class="number">{stage.n}</div><h3>{stage.title}</h3><p>{stage.text}</p></article>)}</div></details>
   </section>
   <section class="wrap wrap-section">
     <div class="section-head"><div class="eyebrow">02 / Core questions</div><h2>Mulai dari pertanyaan yang tepat.</h2><p>Sebelum memilih alat atau teknologi, peserta perlu memahami masalah dan kebutuhan orang yang mengalaminya.</p></div>
-    <div class="grid three">
+    <details class="more"><summary>Tampilkan pertanyaan inti</summary><div class="grid three">
       <article class="card glass"><h3>Apa masalahnya?</h3><p>Masalah spesifik apa yang dialami, siapa yang terdampak, dan kapan masalah muncul?</p></article>
       <article class="card glass"><h3>Apa penyebabnya?</h3><p>Apakah penyebab sudah didukung pengamatan atau data, atau masih berupa dugaan?</p></article>
       <article class="card glass"><h3>Apa bukti solusinya?</h3><p>Bagaimana cara menguji solusi secara sederhana dan mengetahui apakah solusi benar-benar membantu?</p></article>
-    </div>
+    </div></details>
   </section>
   <section class="wrap wrap-section">
     <div class="feature glass"><div><div class="eyebrow">03 / Documentation workspace</div><h2>Dokumentasi pembelajaran.</h2><p>Bagian ini disiapkan untuk mengelola modul ToT, materi pertemuan, identifikasi skill, logbook peserta, proyek, umpan balik, dan refleksi. Dokumen atau hasil peserta tidak ditampilkan sebelum sumbernya tersedia dan izin publikasinya jelas.</p></div><span class="pill">Konten bertahap · berbasis bukti</span></div>
   </section>
 </SiteLayout>
+
+<style is:global>
+  .more>summary{min-height:48px;line-height:48px;cursor:pointer;font-weight:700;font-size:16px}
+  @media(max-width:600px){
+    .grid.three .stat{padding:12px 16px}
+    #kerangka .card,#kerangka~.wrap-section .card{padding:14px 16px}
+    #kerangka .card h3,#kerangka~.wrap-section .card h3{margin:4px 0}
+    .wrap-section{padding-top:26px!important;padding-bottom:10px!important}
+  }
+</style>

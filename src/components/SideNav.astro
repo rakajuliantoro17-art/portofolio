@@ -56,11 +56,11 @@ const current = (item: (typeof items)[number]) => (home ? item.view === "overvie
   .nav-pill{position:fixed!important;z-index:60;left:12px;top:50%;translate:0 -50%;width:86px;max-height:calc(100dvh - 20px);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 7px;overflow:hidden auto;scrollbar-width:none;border-radius:999px;border:1px solid var(--line)}
   .nav-logo{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--line);font:800 14px "Manrope Variable",system-ui,sans-serif}.nav-logo i{font-style:normal;color:var(--cyan)}
   .nav-pill nav{display:grid;gap:3px;width:100%}
-  .nav-pill nav>a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:50px;border-radius:999px;color:var(--muted);font-size:10.5px;font-weight:700;line-height:1.1;transition:background .2s,color .2s}
+  .nav-pill nav>a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:50px;border-radius:999px;color:var(--muted);font-size:12px;font-weight:700;line-height:1.1;transition:background .2s,color .2s}
   .nav-pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .nav-pill nav>a:hover{color:var(--text);background:var(--panel2)}
   .nav-pill nav>a[aria-current="page"]{color:var(--text);background:color-mix(in srgb,var(--cyan) 22%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cyan) 45%,transparent)}
-  .nav-more{min-height:28px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--cyan);font-size:10px;font-weight:700;cursor:pointer}
+  .nav-more{min-height:28px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--cyan);font-size:12px;font-weight:700;cursor:pointer}
   .nav-more b{display:inline-block;transition:rotate .25s}.nav-more[aria-expanded="true"]{background:color-mix(in srgb,var(--cyan) 18%,transparent)}.nav-more[aria-expanded="true"] b{rotate:180deg}
   .nav-theme{flex:none}
   .launchpad{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow-y:auto;color:#f4f7ff;background:rgba(8,14,30,.72);backdrop-filter:blur(28px) saturate(140%);-webkit-backdrop-filter:blur(28px) saturate(140%)}
@@ -84,8 +84,9 @@ const current = (item: (typeof items)[number]) => (home ? item.view === "overvie
   body.home-mode .home-workspace{--side:var(--rail);grid-template-columns:var(--side) minmax(0,1fr)}
   body.home-mode .workspace-main{grid-column:2}
   @media(max-width:600px){
-    :root{--rail:74px}.nav-pill{left:5px;width:62px;padding:8px 4px}.nav-logo{width:38px;height:38px}.nav-pill nav>a{font-size:9px;min-height:48px}
+    :root{--rail:74px}.nav-pill{left:5px;width:62px;padding:8px 4px}.nav-logo{width:38px;height:38px}.nav-pill nav>a{font-size:12px;min-height:48px}
   }
   @media(max-height:640px){.nav-pill nav>a{min-height:42px}.nav-logo{display:none}}
   @media(prefers-reduced-motion:reduce){.launchpad[open]{animation:none}.launch-art,.nav-more b{transition:none}}
 </style>
+<style is:global>@media(max-width:600px){.nav-more{white-space:nowrap;letter-spacing:0;padding-inline:0!important}}</style>
