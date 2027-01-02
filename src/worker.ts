@@ -10,7 +10,7 @@ interface D1Database {
 }
 interface WorkerExecutionContext { waitUntil(promise: Promise<unknown>): void; }
 interface WorkerScheduledEvent { scheduledTime: number; cron: string; }
-type Env = { DB: D1Database; ASSETS: { fetch(request: Request): Promise<Response> } };
+type Env = { DB: D1Database; ASSETS: { fetch(request: Request): Promise<Response> }; GITHUB_TOKEN?: string };
 type Severity = "critical" | "high" | "medium" | "low" | "info";
 type Finding = { severity: Severity; category: string; title: string; description: string; evidence?: string; recommendation: string; sourcePath?: string; lineNumber?: number; agentKey?: string };
 type AgentResult = { id: string; name: string; role: string; state: "completed" | "warning" | "error"; score: number; summary: string; findings: Finding[]; startedAt: string; finishedAt: string };
@@ -180,20 +180,32 @@ if(normalized.status==="ok")await makeKpiInsights(env,source,normalized.metrics,
 return{module_key:source.key,module:source.moduleKey,source_label:source.label,source_url:source.url,captured_at:capturedAt,status:normalized.status,metrics:normalized.metrics,note:normalized.note};}));
 }
 
-async function getRepoSnapshot(){
- const headers={"Accept":"application/vnd.github+json","User-Agent":"Raka-AI-Agent-Office/1.0","X-GitHub-Api-Version":"2022-11-28"};
- const rr=await requestText("https://api.github.com/repos/"+OWNER+"/"+REPO,headers);
- if(!rr.ok)throw new Error("GitHub repository metadata unavailable ("+rr.status+")");
- const repo=JSON.parse(rr.body);
- const tr=await requestText("https://api.github.com/repos/"+OWNER+"/"+REPO+"/git/trees/"+encodeURIComponent(repo.default_branch||"main")+"?recursive=1",headers);
- if(!tr.ok)throw new Error("GitHub source tree unavailable ("+tr.status+")");
- const tree=JSON.parse(tr.body), paths:string[]=(tree.tree||[]).filter((x:any)=>x.type==="blob").map((x:any)=>x.path);
+async function getRepoSnapshot(env:Env){
+ const headers:Record<string,string>={"Accept":"application/vnd.github+json","User-Agent":"Raka-AI-Agent-Office/1.0","X-GitHub-Api-Version":"2022-11-28"};
+ // Token opsional (secret GITHUB_TOKEN, cukup akses baca) menaikkan batas permintaan GitHub.
+ if(env.GITHUB_TOKEN)headers.Authorization="Bearer "+env.GITHUB_TOKEN;
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS repo_inventory (id INTEGER PRIMARY KEY,data_json TEXT NOT NULL,saved_at TEXT NOT NULL)").run();
+ let repo:any,commit="",paths:string[]=[],cachedAt:string|null=null;
+ try{
+  const rr=await requestText("https://api.github.com/repos/"+OWNER+"/"+REPO,headers);
+  if(!rr.ok)throw new Error("GitHub repository metadata unavailable ("+rr.status+")");
+  repo={default_branch:JSON.parse(rr.body).default_branch||"main"};
+  const tr=await requestText("https://api.github.com/repos/"+OWNER+"/"+REPO+"/git/trees/"+encodeURIComponent(repo.default_branch)+"?recursive=1",headers);
+  if(!tr.ok)throw new Error("GitHub source tree unavailable ("+tr.status+")");
+  const tree=JSON.parse(tr.body);commit=tree.sha||"";paths=(tree.tree||[]).filter((x:any)=>x.type==="blob").map((x:any)=>x.path);
+  await env.DB.prepare("INSERT OR REPLACE INTO repo_inventory (id,data_json,saved_at) VALUES (1,?,?)").bind(JSON.stringify({repo,commit,paths}),now()).run();
+ }catch(e){
+  // GitHub menolak (batas permintaan) atau tidak terjangkau: pakai daftar berkas terakhir, isi berkas tetap diambil langsung.
+  const saved=await env.DB.prepare("SELECT data_json,saved_at FROM repo_inventory WHERE id=1").first<{data_json:string;saved_at:string}>();
+  if(!saved)throw e;
+  ({repo,commit,paths}=JSON.parse(saved.data_json));cachedAt=saved.saved_at;
+ }
  const ranked=paths.filter(p=>(p==="package.json"||p==="vercel.json"||p.startsWith(".github/workflows/")||/(^|\/)(api|src|docs)\//i.test(p))&&/\.(ts|tsx|js|jsx|mjs|cjs|json|yml|yaml|html|md|sql)$/i.test(p)&&!/(^|\/)(node_modules|dist|build|coverage|vendor)\//i.test(p)&&!(/(\.min\.js|\.map)$/i.test(p))).sort((a,b)=>{
  const rank=(p:string)=>(/^api\//.test(p)?0:/^src\/.*(auth|security|api|route|index)/i.test(p)?1:/^vercel\.json$|^package\.json$|^\.github\/workflows\//.test(p)?2:/^docs\//.test(p)?4:3);
  return rank(a)-rank(b)||a.localeCompare(b);
  }).slice(0,42);
  const files=await Promise.all(ranked.map(async path=>{try{const r=await requestText("https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+(repo.default_branch||"main")+"/"+path,{},7000);return r.ok?{path,content:clip(r.body,42000)}:null;}catch{return null;}}));
- return{repo,branch:repo.default_branch||"main",commit:tree.sha||"",paths,files:files.filter(Boolean) as {path:string;content:string}[]};
+ return{repo,cachedAt,branch:repo.default_branch||"main",commit,paths,files:files.filter(Boolean) as {path:string;content:string}[]};
 }
 function runAgents(snapshot:Awaited<ReturnType<typeof getRepoSnapshot>>,live:{ok:boolean;status:number;html:string;url:string}):AgentResult[]{
  const files=snapshot.files, all=files.map(f=>"\n/* FILE "+f.path+" */\n"+f.content).join("\n");
@@ -250,8 +262,9 @@ async function runAudit(env:Env,source:"cron"|"manual"){
  const runId=uid(),started=now();
  await env.DB.prepare("INSERT INTO audit_runs (id,started_at,status,target_url) VALUES (?,?,?,?)").bind(runId,started,"running",TARGET).run();
  try{
-  const [snapshot,site]=await Promise.all([getRepoSnapshot(),requestText(TARGET,{"User-Agent":"Raka-AI-Agent-Office/1.0","Accept":"text/html"},10000)]);
+  const [snapshot,site]=await Promise.all([getRepoSnapshot(env),requestText(TARGET,{"User-Agent":"Raka-AI-Agent-Office/1.0","Accept":"text/html"},10000)]);
   const agents=runAgents(snapshot,{ok:site.ok,status:site.status,html:site.body,url:site.url}),findings=agents.flatMap(a=>a.findings.map(f=>({...f,agentKey:a.id})));
+  if(snapshot.cachedAt){const lead=agents.find(a=>a.id==="chief");if(lead)lead.summary+=" Daftar berkas memakai salinan "+new Date(snapshot.cachedAt).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",dateStyle:"medium",timeStyle:"short"})+" WIB karena GitHub membatasi permintaan.";}
   const counts={critical:findings.filter(f=>f.severity==="critical").length,high:findings.filter(f=>f.severity==="high").length,medium:findings.filter(f=>f.severity==="medium").length,low:findings.filter(f=>f.severity==="low").length,info:findings.filter(f=>f.severity==="info").length};
   const finished=now(),summary={score:Math.max(0,100-counts.critical*30-counts.high*16-counts.medium*8-counts.low*3),totalAgents:agents.length,completedAgents:agents.filter(a=>a.state==="completed").length,warningAgents:agents.filter(a=>a.state==="warning").length,errorAgents:agents.filter(a=>a.state==="error").length,totalFindings:findings.length,...counts,siteStatus:site.status,repository:OWNER+"/"+REPO,branch:snapshot.branch,commit:snapshot.commit,source:"public-read-only",trigger:source};
   const batch:D1PreparedStatement[]=[env.DB.prepare("UPDATE audit_runs SET finished_at=?,status=?,repo_commit=?,summary_json=?,duration_ms=? WHERE id=?").bind(finished,site.ok&&summary.errorAgents===0?"completed":"warning",snapshot.commit,JSON.stringify(summary),Date.parse(finished)-Date.parse(started),runId)];
