@@ -37,7 +37,7 @@ const current = (item: (typeof items)[number]) => (home ? item.view === "overvie
       button.textContent = min ? "☰" : "‹";
       button.setAttribute("aria-expanded", String(!min));
       const label = min ? "Tampilkan menu" : "Sembunyikan menu";
-      button.setAttribute("aria-label", label); button.title = label;
+      button.setAttribute("aria-label", label); button.title = label + " (Ctrl+B)";
     };
     let saved = false;
     try { saved = localStorage.getItem("nav-min") === "1"; } catch (e) {}
@@ -46,6 +46,13 @@ const current = (item: (typeof items)[number]) => (home ? item.view === "overvie
       const min = !root.classList.contains("nav-min");
       set(min);
       try { localStorage.setItem("nav-min", min ? "1" : "0"); } catch (e) {}
+    });
+    // Ctrl+B (Cmd+B di Mac) sama dengan menekan tombolnya; diabaikan saat mengetik.
+    document.addEventListener("keydown", event => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.code !== "KeyB" || event.repeat) return;
+      if (event.target.closest("input, textarea, select, [contenteditable]")) return;
+      event.preventDefault();
+      button.click();
     });
   })();
 </script>
