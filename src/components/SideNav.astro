@@ -19,8 +19,9 @@ const items = [
 const current = (item: (typeof items)[number]) => (home ? item.view === "overview" : item.key === active);
 ---
 <aside class="nav-pill glass" aria-label="Navigasi utama">
+  <button class="nav-toggle" id="navToggle" type="button" aria-controls="navItems" aria-expanded="true" aria-label="Sembunyikan menu" title="Sembunyikan menu">‹</button>
   <a class="nav-logo" href="/" aria-label="Raka Aditya Juliantoro — Beranda">RA<i>.</i></a>
-  <nav>
+  <nav id="navItems">
     {items.map(item => <Fragment>
       <a href={item.href} data-view={home && item.view ? item.view : undefined} aria-current={current(item) ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.d}/></svg><span>{item.label}</span></a>
       {item.sub && <button class="nav-more" id="navMore" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="launchpad">Materi <b aria-hidden="true">›</b></button>}
@@ -28,6 +29,26 @@ const current = (item: (typeof items)[number]) => (home ? item.view === "overvie
   </nav>
   {!home && <button class="icon-btn nav-theme" id="themeToggle" type="button" aria-label="Ganti tema" title="Ganti tema"><span id="themeIcon">◐</span></button>}
 </aside>
+<script is:inline>
+  (() => {
+    const button = document.getElementById("navToggle"), root = document.documentElement;
+    const set = min => {
+      root.classList.toggle("nav-min", min);
+      button.textContent = min ? "☰" : "‹";
+      button.setAttribute("aria-expanded", String(!min));
+      const label = min ? "Tampilkan menu" : "Sembunyikan menu";
+      button.setAttribute("aria-label", label); button.title = label;
+    };
+    let saved = false;
+    try { saved = localStorage.getItem("nav-min") === "1"; } catch (e) {}
+    set(saved);
+    button.addEventListener("click", () => {
+      const min = !root.classList.contains("nav-min");
+      set(min);
+      try { localStorage.setItem("nav-min", min ? "1" : "0"); } catch (e) {}
+    });
+  })();
+</script>
 <dialog class="launchpad" id="launchpad" aria-labelledby="launchTitle">
   <div class="launch-inner">
     <h2 id="launchTitle">Materi Digital Skills</h2>
@@ -80,13 +101,18 @@ const current = (item: (typeof items)[number]) => (home ? item.view === "overvie
   .launch-close{min-height:44px;padding:0 28px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:inherit;font-weight:700;cursor:pointer}
 
   /* Ruang konten: sama untuk beranda dan halaman lain */
-  .shell-mode{--side:var(--rail)}
+  .shell-mode{--side:var(--rail)!important}
   body.home-mode .home-workspace{--side:var(--rail);grid-template-columns:var(--side) minmax(0,1fr)}
   body.home-mode .workspace-main{grid-column:2}
   @media(max-width:600px){
     :root{--rail:74px}.nav-pill{left:5px;width:62px;padding:8px 4px}.nav-logo{width:38px;height:38px}.nav-pill nav>a{font-size:12px;min-height:48px}
   }
   @media(max-height:640px){.nav-pill nav>a{min-height:42px}.nav-logo{display:none}}
+  .nav-toggle{flex:none;width:44px;height:36px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text);font-size:20px;font-weight:700;cursor:pointer}
+  html.nav-min{--rail:14px}
+  html.nav-min .nav-pill{top:auto;bottom:12px;translate:none;width:62px;padding:8px}
+  html.nav-min .nav-toggle{height:44px}
+  html.nav-min .nav-pill .nav-logo,html.nav-min .nav-pill nav,html.nav-min .nav-pill .nav-theme{display:none}
   @media(prefers-reduced-motion:reduce){.launchpad[open]{animation:none}.launch-art,.nav-more b{transition:none}}
 </style>
 <style is:global>@media(max-width:600px){.nav-more{white-space:nowrap;letter-spacing:0;padding-inline:0!important}}</style>
